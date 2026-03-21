@@ -100,8 +100,10 @@ function UsersPage() {
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="text-muted-foreground">Cargando usuarios...</p>
+                <div className="relative">
+                    <div className="w-14 h-14 rounded-full border-4 border-teal-100 border-t-teal-500 animate-spin" />
+                </div>
+                <p className="text-gray-500 font-medium">Cargando usuarios...</p>
             </div>
         )
     }
@@ -145,106 +147,106 @@ function UsersPage() {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold text-foreground">Gestión de Usuarios</h1>
-                    <p className="text-muted-foreground text-sm mt-1">
-                        {filteredUsers.length} {filteredUsers.length === 1 ? 'usuario' : 'usuarios'} {searchTerm && 'encontrados'}
+                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Gestión de Usuarios</h1>
+                    <p className="text-gray-500 text-sm mt-1">
+                        <span className="font-medium text-teal-600">{filteredUsers.length}</span> {filteredUsers.length === 1 ? 'usuario' : 'usuarios'} {searchTerm && 'encontrados'}
                     </p>
                 </div>
                 <Link href="/users/create">
-                    <Button>
-                        <PlusCircle className="mr-2 h-4 w-4" />
+                    <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 text-white font-medium text-sm shadow-sm hover:bg-teal-600 transition-colors">
+                        <PlusCircle className="h-4 w-4" />
                         Crear Usuario
-                    </Button>
+                    </button>
                 </Link>
             </div>
 
             {/* Search Bar */}
-            <Card>
-                <CardContent className="py-4">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <input
-                            type="text"
-                            placeholder="Buscar por nombre, apellido, username o rol..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all"
-                        />
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] p-4">
+                <div className="relative">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <input
+                        type="text"
+                        placeholder="Buscar por nombre, apellido, username o rol..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:bg-white transition-all"
+                    />
+                </div>
+            </div>
 
             {/* Users Grid */}
             {filteredUsers.length === 0 ? (
-                <Card>
-                    <CardContent className="py-12 text-center">
-                        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                            <User className="h-8 w-8 text-muted-foreground" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-foreground mb-1">
-                            {searchTerm ? 'No se encontraron usuarios' : 'No hay usuarios registrados'}
-                        </h3>
-                        <p className="text-muted-foreground mb-6">
-                            {searchTerm ? 'Intenta con otros términos de búsqueda' : 'Comienza creando tu primer usuario'}
-                        </p>
-                        {!searchTerm && (
-                            <Link href="/users/create">
-                                <Button>
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Crear Usuario
-                                </Button>
-                            </Link>
-                        )}
-                    </CardContent>
-                </Card>
+                <div className="bg-white rounded-2xl border border-gray-200/60 shadow-[0_4px_12px_rgba(0,0,0,0.04)] py-16 text-center">
+                    <div className="w-20 h-20 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-5">
+                        <User className="h-10 w-10 text-gray-400" />
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">
+                        {searchTerm ? 'No se encontraron usuarios' : 'No hay usuarios registrados'}
+                    </h3>
+                    <p className="text-gray-500 mb-6">
+                        {searchTerm ? 'Intenta con otros términos de búsqueda' : 'Comienza creando tu primer usuario'}
+                    </p>
+                    {!searchTerm && (
+                        <Link href="/users/create">
+                            <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-500 text-white font-medium text-sm shadow-sm hover:bg-teal-600 transition-colors">
+                                <PlusCircle className="h-4 w-4" />
+                                Crear Usuario
+                            </button>
+                        </Link>
+                    )}
+                </div>
             ) : (
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {filteredUsers.map((user) => (
-                        <Card key={user.id} className="group hover:border-primary/20 transition-colors">
-                            <CardContent className="p-5">
+                        <div key={user.id} className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] hover:border-teal-200 transition-all duration-200 overflow-hidden">
+                            <div className="p-5">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                                        <User className="h-6 w-6 text-primary" />
+                                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+                                        <User className="h-6 w-6 text-white" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-start justify-between gap-2">
                                             <div>
-                                                <h3 className="font-semibold text-foreground truncate">
+                                                <h3 className="font-semibold text-gray-900 truncate">
                                                     {user.nombre} {user.apellido}
                                                 </h3>
-                                                <p className="text-sm text-muted-foreground">@{user.username}</p>
+                                                <p className="text-sm text-gray-500">@{user.username}</p>
                                             </div>
-                                            <Badge variant={getRoleBadgeVariant(user.rol?.nombre || '')}>
+                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${
+                                                user.rol?.nombre?.toLowerCase() === 'superadmin' 
+                                                    ? 'bg-teal-50 text-teal-700 border-teal-200' 
+                                                    : user.rol?.nombre?.toLowerCase() === 'admin'
+                                                    ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                            }`}>
                                                 {user.rol?.nombre || "N/A"}
-                                            </Badge>
+                                            </span>
                                         </div>
                                         
-                                        <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
+                                        <div className="flex items-center gap-2 mt-3 text-sm text-gray-500">
                                             <Phone className="h-4 w-4" />
                                             <span>{user.telefono || "No registrado"}</span>
                                         </div>
                                     </div>
                                 </div>
                                 
-                                <div className="flex justify-end gap-2 mt-4 pt-4 border-t border-border">
+                                <div className="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-100">
                                     <Link href={`/users/edit/${user.id}`}>
-                                        <Button variant="ghost" size="sm">
-                                            <Edit className="h-4 w-4 mr-1" />
+                                        <button className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
+                                            <Edit className="h-4 w-4" />
                                             Editar
-                                        </Button>
+                                        </button>
                                     </Link>
-                                    <Button 
-                                        variant="ghost" 
-                                        size="sm"
+                                    <button 
                                         onClick={() => handleDelete(user.id)}
-                                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors"
                                     >
-                                        <Trash2 className="h-4 w-4 mr-1" />
+                                        <Trash2 className="h-4 w-4" />
                                         Eliminar
-                                    </Button>
+                                    </button>
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     ))}
                 </div>
             )}

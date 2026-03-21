@@ -50,50 +50,58 @@ function SummaryCard({ title, value, icon: Icon, variant, change, changeType }: 
   
   const variantStyles = {
     primary: {
-      container: 'border-l-primary',
-      icon: 'bg-primary/10 text-primary',
+      container: 'border-l-teal-500',
+      icon: 'bg-teal-100 text-teal-600',
     },
     success: {
-      container: 'border-l-status-success',
-      icon: 'bg-status-success/10 text-status-success',
+      container: 'border-l-emerald-500',
+      icon: 'bg-emerald-100 text-emerald-600',
     },
     warning: {
-      container: 'border-l-status-warning',
-      icon: 'bg-status-warning/10 text-status-warning',
+      container: 'border-l-amber-500',
+      icon: 'bg-amber-100 text-amber-600',
     },
     error: {
-      container: 'border-l-status-error',
-      icon: 'bg-status-error/10 text-status-error',
+      container: 'border-l-rose-500',
+      icon: 'bg-rose-100 text-rose-600',
     },
   }
   
   const styles = variantStyles[variant]
 
   return (
-    <Card className={`border-l-4 ${styles.container}`}>
-      <CardContent className="p-5">
+    <div className={`relative overflow-hidden rounded-xl bg-white border-l-4 ${styles.container} shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-shadow duration-300`}>
+      <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-gray-50/50 pointer-events-none" />
+      <div className="relative p-5">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">{title}</p>
-            <p className="text-2xl font-bold text-foreground">
+            <p className="text-sm font-medium text-gray-500">{title}</p>
+            <p className="text-2xl font-bold text-gray-900 tracking-tight">
               {formatCurrency.format(value)}
             </p>
             {change && (
               <div className="flex items-center gap-1.5">
-                {changeType === 'up' && <ArrowUpRight className="w-4 h-4 text-status-success" />}
-                {changeType === 'down' && <ArrowDownRight className="w-4 h-4 text-status-error" />}
-                <span className={`text-sm font-medium ${changeType === 'up' ? 'text-status-success' : 'text-status-error'}`}>
-                  {change}
-                </span>
+                {changeType === 'up' && (
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <span className="text-xs font-semibold">{change}</span>
+                  </span>
+                )}
+                {changeType === 'down' && (
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">
+                    <ArrowDownRight className="w-3.5 h-3.5" />
+                    <span className="text-xs font-semibold">{change}</span>
+                  </span>
+                )}
               </div>
             )}
           </div>
-          <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${styles.icon}`}>
-            <Icon className="w-5 h-5" />
+          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${styles.icon} shadow-sm`}>
+            <Icon className="w-6 h-6" />
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
 
@@ -124,8 +132,10 @@ export default function FacturacionDian() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-muted-foreground">Cargando datos de facturación...</p>
+        <div className="relative">
+          <div className="w-14 h-14 rounded-full border-4 border-teal-100 border-t-teal-500 animate-spin" />
+        </div>
+        <p className="text-gray-500 font-medium">Cargando datos de facturación...</p>
       </div>
     )
   }
@@ -136,13 +146,13 @@ export default function FacturacionDian() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">Facturación</h1>
-            <p className="text-muted-foreground text-sm mt-1">Gestión de facturas y reportes financieros</p>
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Facturación</h1>
+            <p className="text-gray-500 text-sm mt-1">Gestión de facturas y reportes financieros</p>
           </div>
-          <Badge variant="default" className="w-fit">
-            <TrendingUp className="w-3 h-3 mr-1" />
-            Actualizado
-          </Badge>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200">
+            <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
+            <span className="text-sm font-medium text-teal-700">Actualizado</span>
+          </div>
         </div>
         
         {/* Summary Cards */}
@@ -181,18 +191,18 @@ export default function FacturacionDian() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <GraficoPastel facturas={facturas} />
           
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg font-semibold">Detalle de Facturas</CardTitle>
-              <CardDescription>Listado de facturas por estado</CardDescription>
-            </CardHeader>
-            <CardContent>
+          <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+            <div className="p-6 pb-3 border-b border-gray-100">
+              <h3 className="text-lg font-semibold text-gray-900">Detalle de Facturas</h3>
+              <p className="text-sm text-gray-500 mt-0.5">Listado de facturas por estado</p>
+            </div>
+            <div className="p-6">
               <Tabs defaultValue="todas" className="w-full">
-                <TabsList className="grid w-full grid-cols-4 mb-4">
-                  <TabsTrigger value="todas">Todas</TabsTrigger>
-                  <TabsTrigger value="facturadas">Facturadas</TabsTrigger>
-                  <TabsTrigger value="rechazadas">Rechazadas</TabsTrigger>
-                  <TabsTrigger value="glosas">Glosas</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-4 mb-4 bg-gray-100/80 p-1 rounded-lg">
+                  <TabsTrigger value="todas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Todas</TabsTrigger>
+                  <TabsTrigger value="facturadas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Facturadas</TabsTrigger>
+                  <TabsTrigger value="rechazadas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Rechazadas</TabsTrigger>
+                  <TabsTrigger value="glosas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Glosas</TabsTrigger>
                 </TabsList>
                 <TabsContent value="todas">
                   <TablaFacturas facturas={facturas} />
@@ -207,8 +217,8 @@ export default function FacturacionDian() {
                   <TablaFacturas facturas={facturas.filter(f => f.estado === 'Glosa')} />
                 </TabsContent>
               </Tabs>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
     </ScrollArea>

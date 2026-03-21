@@ -142,94 +142,96 @@ export const AmbulanciaSearch = ({ ambulancia }: AmbulanciaSearchProps) => {
 
   return (
     <div className="space-y-4">
-      <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
-        <CardContent className="p-6 space-y-4">
-          <div className="flex gap-2">
-            <Input
+      <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-shadow duration-300 p-5 space-y-4">
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <input
               placeholder="Ingresa una ubicación..."
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className="flex-1"
+              className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 focus:bg-white transition-all"
               onKeyPress={(e) => e.key === 'Enter' && buscarUbicacion()}
             />
-            <Button
-              onClick={buscarUbicacion}
-              className="bg-teal-700 hover:bg-blue-700 text-white"
-              disabled={isLoading}
-            >
-              <Search className="h-5 w-5" />
-            </Button>
           </div>
-          
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-muted-foreground">O</span>
-            </div>
-          </div>
-
-          <Button
-            onClick={buscarUbicacionActual}
-            className="w-full flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white py-6"
+          <button
+            onClick={buscarUbicacion}
+            className="px-4 rounded-xl bg-teal-500 hover:bg-teal-600 text-white shadow-sm transition-colors disabled:opacity-50"
             disabled={isLoading}
           >
-            <MapPin className="h-5 w-5" />
-            {isLoading ? 'Buscando...' : 'Usar mi ubicación actual'}
-          </Button>
-        </CardContent>
-      </Card>
+            <Search className="h-5 w-5" />
+          </button>
+        </div>
+        
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-gray-200" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-white px-3 text-gray-400 font-medium">O</span>
+          </div>
+        </div>
+
+        <button
+          onClick={buscarUbicacionActual}
+          className="w-full flex items-center justify-center gap-2 h-14 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-medium shadow-sm transition-colors disabled:opacity-50"
+          disabled={isLoading}
+        >
+          <MapPin className="h-5 w-5" />
+          {isLoading ? 'Buscando...' : 'Usar mi ubicación actual'}
+        </button>
+      </div>
 
       {ambulanciaCercana && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
-          <Card className="max-w-md w-full shadow-xl">
-            <CardHeader>
-              <CardTitle className="text-xl text-blue-800 flex items-center gap-2">
-                <AlertCircle className="h-6 w-6 text-blue-600" />
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+          <div className="max-w-md w-full bg-white rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.15)] overflow-hidden">
+            <div className="p-6 border-b border-gray-100">
+              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center">
+                  <AlertCircle className="h-5 w-5 text-teal-600" />
+                </div>
                 Ambulancia más cercana encontrada
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+              </h3>
+            </div>
+            <div className="p-6">
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 bg-blue-50 rounded-lg p-4 border border-blue-200">
+                <div className="grid grid-cols-2 gap-4 bg-teal-50/50 rounded-xl p-4 border border-teal-100">
                   <div>
-                    <p className="text-sm font-medium text-blue-600">Placa</p>
-                    <p className="font-semibold text-blue-900">{ambulanciaCercana.placa}</p>
+                    <p className="text-sm font-medium text-teal-600">Placa</p>
+                    <p className="font-bold text-gray-900">{ambulanciaCercana.placa}</p>
                   </div>
                   {ambulanciaCercana.distancia && (
                     <div>
-                      <p className="text-sm font-medium text-blue-600">Distancia</p>
-                      <p className="font-semibold text-blue-900">
+                      <p className="text-sm font-medium text-teal-600">Distancia</p>
+                      <p className="font-bold text-gray-900">
                         {ambulanciaCercana.distancia.toFixed(2)} km
                       </p>
                     </div>
                   )}
                   <div>
-                    <p className="text-sm font-medium text-blue-600">Estado</p>
-                    <Badge className={getStatusColor(ambulanciaCercana.estado.estado)}>
+                    <p className="text-sm font-medium text-teal-600">Estado</p>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(ambulanciaCercana.estado.estado)}`}>
                       {ambulanciaCercana.estado.estado}
-                    </Badge>
+                    </span>
                   </div>
                   <div className="col-span-2">
-                    <p className="text-sm font-medium text-blue-600">Ubicación Actual</p>
-                    <p className="font-semibold text-blue-900 flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-blue-400" />
+                    <p className="text-sm font-medium text-teal-600">Ubicación Actual</p>
+                    <p className="font-semibold text-gray-900 flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-teal-500" />
                       {ambulanciaCercana.ubicacionActual}
                     </p>
                   </div>
                 </div>
 
-                <Button
+                <button
                   onClick={() => setAmbulanciaCercana(null)}
-                  variant="outline"
-                  className="w-full border-blue-200 text-blue-600 hover:bg-blue-50"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
                 >
                   Cerrar
-                </Button>
+                </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       )}
     </div>

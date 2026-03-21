@@ -120,15 +120,15 @@ export default function ConfiguracionFirma() {
                                 </div>
 
                                 <div className="space-y-4">
-                                    <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                                        <h4 className="font-medium text-blue-900 mb-2">Información</h4>
-                                        <p className="text-sm text-blue-700">
+                                    <div className="p-4 bg-teal-50 rounded-xl border border-teal-200">
+                                        <h4 className="font-medium text-teal-900 mb-2">Información</h4>
+                                        <p className="text-sm text-teal-700">
                                             Al guardar su firma aquí, esta será utilizada automáticamente en todos los 
                                             formularios APH que cree, ahorrándole tiempo en el proceso de documentación.
                                         </p>
                                     </div>
 
-                                    <div className="p-4 bg-amber-50 rounded-lg border border-amber-200">
+                                    <div className="p-4 bg-amber-50 rounded-xl border border-amber-200">
                                         <h4 className="font-medium text-amber-900 mb-2">Nota Importante</h4>
                                         <p className="text-sm text-amber-700">
                                             Su firma se almacenará de forma segura y solo será visible en los 
