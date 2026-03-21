@@ -1,10 +1,11 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { RefreshCcw, Plus, Edit, Trash2 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RefreshCcw, Plus, MapPin, List } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { toast } from '@/hooks/use-toast';
 import { AmbulanciaStats } from './Ambulancias/AmbulanciaStats';
 import { AmbulanciaFormModal } from './Ambulancias/AmbulanciaFormModal';
@@ -15,8 +16,11 @@ import { IAmbulancia, ITripulante, AmbulanciaFormData, ambulanciaService } from 
 const MapWithNoSSR = dynamic(() => import('./MapComponent'), {
   ssr: false,
   loading: () => (
-    <div className="h-[600px] w-full bg-gray-100 flex items-center justify-center text-teal-600 font-semibold">
-      Cargando mapa...
+    <div className="h-[500px] w-full bg-muted rounded-lg flex items-center justify-center">
+      <div className="text-center space-y-3">
+        <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto" />
+        <p className="text-muted-foreground text-sm">Cargando mapa...</p>
+      </div>
     </div>
   )
 });
@@ -46,7 +50,7 @@ const Ambulancia: React.FC = () => {
 
   useEffect(() => {
     fetchData();
-    const interval = setInterval(fetchData, 600000); // Actualizar cada 10 minutos
+    const interval = setInterval(fetchData, 600000);
     return () => clearInterval(interval);
   }, []);
 
@@ -64,7 +68,6 @@ const Ambulancia: React.FC = () => {
       const tripulacion = await ambulanciaService.getFilteredTripulantes();
       if (tripulacion) {
         const id = tripulacion;
-        console.log('ambulancia ID', id);
         setAmbulanciaId(id);
       }
     } catch (error) {
@@ -84,13 +87,13 @@ const Ambulancia: React.FC = () => {
       if (editingAmbulance) {
         await ambulanciaService.updateAmbulancia(editingAmbulance.id, formData);
         toast({
-          title: "Éxito",
+          title: "Actualizado",
           description: "Ambulancia actualizada correctamente",
         });
       } else {
         await ambulanciaService.createAmbulancia(formData);
         toast({
-          title: "Éxito",
+          title: "Creado",
           description: "Ambulancia creada correctamente",
         });
       }
@@ -114,7 +117,7 @@ const Ambulancia: React.FC = () => {
       try {
         await ambulanciaService.deleteAmbulancia(id);
         toast({
-          title: "Éxito",
+          title: "Eliminado",
           description: "Ambulancia eliminada correctamente",
         });
         fetchData();
@@ -134,10 +137,10 @@ const Ambulancia: React.FC = () => {
     setFormData({
       placa: '',
       tripulacion: [],
-       estado: {
-    id: '',
-    estado: ''
-  },
+      estado: {
+        id: '',
+        estado: ''
+      },
       ubicacionActual: '',
     });
     setEditingAmbulance(null);
@@ -148,7 +151,7 @@ const Ambulancia: React.FC = () => {
     setFormData({
       placa: ambulance.placa,
       tripulacion: ambulance.user,
-      estado: ambulance.estado, // Ahora pasamos el objeto estado completo
+      estado: ambulance.estado,
       ubicacionActual: ambulance.ubicacionActual,
       latitude: ambulance.latitude,
       longitude: ambulance.longitude,
@@ -157,37 +160,51 @@ const Ambulancia: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6 bg-gray-50 min-h-screen">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl font-semibold text-teal-800">Sistema de Monitoreo de Ambulancias</h1>
-        <Button 
-          onClick={fetchData} 
-          className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 transition-all shadow-lg"
-          disabled={loading}
-        >
-          <RefreshCcw className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`} />
-          {loading ? 'Actualizando...' : 'Actualizar'}
-        </Button>
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Sistema de Monitoreo</h1>
+          <p className="text-muted-foreground text-sm mt-1">Gestión y seguimiento de ambulancias en tiempo real</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant="success" dot className="hidden sm:flex">
+            {ambulancias.length} unidades
+          </Badge>
+          <Button 
+            onClick={fetchData} 
+            variant="outline"
+            size="sm"
+            disabled={loading}
+          >
+            <RefreshCcw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            {loading ? 'Actualizando...' : 'Actualizar'}
+          </Button>
+        </div>
       </div>
 
+      {/* Stats Cards */}
       <AmbulanciaStats ambulancia={ambulancias} />
 
+      {/* Main Content */}
       <Tabs defaultValue="map" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-4 bg-teal-100 rounded-md shadow-sm">
-          <TabsTrigger value="map" className="text-lg py-2 text-teal-600 data-[state=active]:bg-teal-600 data-[state=active]:text-white">
+        <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsTrigger value="map" className="flex items-center gap-2">
+            <MapPin className="w-4 h-4" />
             Mapa en Vivo
           </TabsTrigger>
-          <TabsTrigger value="list" className="text-lg py-2 text-teal-600 data-[state=active]:bg-teal-600 data-[state=active]:text-white">
-            Lista de Ambulancias
+          <TabsTrigger value="list" className="flex items-center gap-2">
+            <List className="w-4 h-4" />
+            Lista de Unidades
           </TabsTrigger>
         </TabsList>
         
-        <TabsContent value="map">
-          <div className="mt-4 px-4">
+        <TabsContent value="map" className="mt-4">
+          <div className="space-y-4">
             <AmbulanciaSearch ambulancia={ambulancias} />
-            <Card className="shadow-lg rounded-md bg-white mt-4">
+            <Card>
               <CardContent className="p-0">
-                <div className="h-[600px] rounded-lg overflow-hidden">
+                <div className="h-[500px] rounded-lg overflow-hidden">
                   <MapWithNoSSR ambulancias={ambulancias} ambulanciaId={ambulanciaId || 0} />
                 </div>
               </CardContent>
@@ -195,18 +212,21 @@ const Ambulancia: React.FC = () => {
           </div>
         </TabsContent>
 
-        <TabsContent value="list">
-          <Card className="shadow-lg rounded-md bg-white">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-2xl text-teal-600">Estado de Unidades</CardTitle>
+        <TabsContent value="list" className="mt-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-4">
+              <div>
+                <CardTitle className="text-lg font-semibold">Estado de Unidades</CardTitle>
+                <CardDescription>Listado completo de ambulancias y su estado actual</CardDescription>
+              </div>
               <Button 
                 onClick={() => {
                   resetForm();
                   setShowAmbulanceModal(true);
                 }}
-                className="bg-teal-600 hover:bg-teal-700 transition-all shadow-lg"
+                size="sm"
               >
-                <Plus className="h-5 w-5 mr-2" />
+                <Plus className="h-4 w-4 mr-2" />
                 Nueva Ambulancia
               </Button>
             </CardHeader>
@@ -221,6 +241,7 @@ const Ambulancia: React.FC = () => {
         </TabsContent>
       </Tabs>
 
+      {/* Modal */}
       <AmbulanciaFormModal
         show={showAmbulanceModal}
         onClose={() => {
