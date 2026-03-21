@@ -99,11 +99,18 @@ function UsersPage() {
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+            <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
                 <div className="relative">
-                    <div className="w-14 h-14 rounded-full border-4 border-teal-100 border-t-teal-500 animate-spin" />
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20 animate-pulse">
+                        <Users className="w-8 h-8 text-white" />
+                    </div>
                 </div>
-                <p className="text-gray-500 font-medium">Cargando usuarios...</p>
+                <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+                </div>
+                <p className="text-slate-500 font-medium">Cargando usuarios...</p>
             </div>
         )
     }
@@ -146,14 +153,19 @@ function UsersPage() {
         <div className="space-y-6">
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Gestión de Usuarios</h1>
-                    <p className="text-gray-500 text-sm mt-1">
-                        <span className="font-medium text-teal-600">{filteredUsers.length}</span> {filteredUsers.length === 1 ? 'usuario' : 'usuarios'} {searchTerm && 'encontrados'}
-                    </p>
+                <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                        <Users className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Gestión de Usuarios</h1>
+                        <p className="text-slate-500 text-sm mt-0.5">
+                            <span className="font-semibold text-teal-600">{filteredUsers.length}</span> {filteredUsers.length === 1 ? 'usuario' : 'usuarios'} {searchTerm && 'encontrados'}
+                        </p>
+                    </div>
                 </div>
                 <Link href="/users/create">
-                    <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 text-white font-medium text-sm shadow-sm hover:bg-teal-600 transition-colors">
+                    <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 text-white font-semibold text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
                         <PlusCircle className="h-4 w-4" />
                         Crear Usuario
                     </button>
