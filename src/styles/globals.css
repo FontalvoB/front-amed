@@ -171,8 +171,13 @@
     @apply border-border;
   }
   
+  html {
+    font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  
   body {
     @apply bg-background text-foreground antialiased;
+    font-family: inherit;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   
@@ -914,5 +919,4 @@
   }
 }
 
-/* ===== TIPPY TOOLTIP IMPORT ===== */
-@import "tippy.js/dist/tippy.css";
+/* Tippy.js styles are imported in _app.tsx */
