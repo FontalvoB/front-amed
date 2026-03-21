@@ -111,12 +111,12 @@ export default function GeneralLayout({ children }: LayoutProps) {
   // Loading state
   if (userRole === null) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 via-gray-50 to-slate-100">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+            <div className="w-14 h-14 rounded-full border-4 border-teal-100 border-t-teal-500 animate-spin" />
           </div>
-          <p className="text-sm text-muted-foreground">Cargando...</p>
+          <p className="text-sm text-gray-500 font-medium">Cargando...</p>
         </div>
       </div>
     )
@@ -316,11 +316,11 @@ export default function GeneralLayout({ children }: LayoutProps) {
         transition-all duration-300 ease-out
       `}>
         {/* Top navbar */}
-        <header className="hc-navbar">
+        <header className="sticky top-0 z-40 h-16 px-4 lg:px-6 flex items-center justify-between bg-white/80 backdrop-blur-xl border-b border-gray-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
           {/* Mobile menu button */}
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className="lg:hidden p-2 -ml-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+            className="lg:hidden p-2 -ml-2 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -328,38 +328,38 @@ export default function GeneralLayout({ children }: LayoutProps) {
           {/* Search bar - Desktop only */}
           <div className="hidden md:flex flex-1 max-w-md">
             <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Buscar..."
-                className="w-full h-9 pl-10 pr-4 rounded-lg bg-muted/50 border border-transparent text-sm placeholder:text-muted-foreground focus:bg-background focus:border-border focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all"
+                className="w-full h-10 pl-10 pr-4 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition-all"
               />
             </div>
           </div>
 
           {/* Right side actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {/* Notifications */}
-            <button className="relative p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+            <button className="relative p-2.5 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-status-error rounded-full" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
             </button>
 
             {/* User dropdown - Desktop */}
-            <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-border">
+            <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-gray-200">
               <div className="text-right">
-                <p className="text-sm font-medium text-foreground">{userName}</p>
-                <p className="text-xs text-muted-foreground">{userRole}</p>
+                <p className="text-sm font-semibold text-gray-900">{userName}</p>
+                <p className="text-xs text-gray-500">{userRole}</p>
               </div>
-              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                <User className="w-4 h-4 text-primary" />
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-sm">
+                <User className="w-5 h-5 text-white" />
               </div>
             </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-auto">
+        <main className="flex-1 overflow-auto bg-gradient-to-br from-gray-50 via-gray-50 to-slate-100">
           <div className="p-4 sm:p-6 lg:p-8">
             {children}
           </div>

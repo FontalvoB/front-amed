@@ -43,36 +43,42 @@ interface StatCardProps {
 
 function StatCard({ title, value, change, changeType, icon: Icon, iconColor, borderColor }: StatCardProps) {
   return (
-    <Card className={`relative overflow-hidden border-l-4 ${borderColor}`}>
-      <CardContent className="p-5">
+    <div className={`relative overflow-hidden rounded-xl bg-white border-l-4 ${borderColor} shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.12),0_8px_24px_rgba(0,0,0,0.06)] transition-all duration-300`}>
+      {/* Subtle gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-gray-50/50 pointer-events-none" />
+      <div className="relative p-5">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">{title}</p>
-            <p className="text-3xl font-bold text-foreground">{value}</p>
+            <p className="text-sm font-medium text-gray-500">{title}</p>
+            <p className="text-3xl font-bold text-gray-900 tracking-tight">{value}</p>
             <div className="flex items-center gap-1.5">
               {changeType === 'increase' && (
                 <>
-                  <ArrowUpRight className="w-4 h-4 text-status-success" />
-                  <span className="text-sm text-status-success font-medium">{change}</span>
+                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50">
+                    <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-xs font-semibold text-emerald-600">{change}</span>
+                  </div>
                 </>
               )}
               {changeType === 'decrease' && (
                 <>
-                  <ArrowDownRight className="w-4 h-4 text-status-error" />
-                  <span className="text-sm text-status-error font-medium">{change}</span>
+                  <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50">
+                    <ArrowDownRight className="w-3.5 h-3.5 text-red-600" />
+                    <span className="text-xs font-semibold text-red-600">{change}</span>
+                  </div>
                 </>
               )}
               {changeType === 'neutral' && (
-                <span className="text-sm text-muted-foreground">{change}</span>
+                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{change}</span>
               )}
             </div>
           </div>
-          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconColor}`}>
+          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconColor} shadow-sm`}>
             <Icon className="w-6 h-6" />
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -185,8 +191,8 @@ function DashboardPage() {
       change: '+5% desde ayer',
       changeType: 'increase' as const,
       icon: Ambulance,
-      iconColor: 'bg-primary/10 text-primary',
-      borderColor: 'border-l-primary',
+      iconColor: 'bg-teal-100 text-teal-600',
+      borderColor: 'border-l-teal-500',
     },
     {
       title: 'Emergencias Activas',
@@ -194,8 +200,8 @@ function DashboardPage() {
       change: '+2 hace una hora',
       changeType: 'increase' as const,
       icon: Activity,
-      iconColor: 'bg-status-error/10 text-status-error',
-      borderColor: 'border-l-status-error',
+      iconColor: 'bg-rose-100 text-rose-600',
+      borderColor: 'border-l-rose-500',
     },
     {
       title: 'Personal Disponible',
@@ -203,8 +209,8 @@ function DashboardPage() {
       change: '-3 desde ayer',
       changeType: 'decrease' as const,
       icon: Users,
-      iconColor: 'bg-status-success/10 text-status-success',
-      borderColor: 'border-l-status-success',
+      iconColor: 'bg-emerald-100 text-emerald-600',
+      borderColor: 'border-l-emerald-500',
     },
     {
       title: 'Tiempo de Respuesta',
@@ -212,8 +218,8 @@ function DashboardPage() {
       change: '-2 min vs mes anterior',
       changeType: 'increase' as const,
       icon: Clock,
-      iconColor: 'bg-status-info/10 text-status-info',
-      borderColor: 'border-l-status-info',
+      iconColor: 'bg-sky-100 text-sky-600',
+      borderColor: 'border-l-sky-500',
     },
   ];
 
@@ -222,12 +228,13 @@ function DashboardPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
-          <p className="text-muted-foreground text-sm mt-1">Resumen de operaciones y métricas clave</p>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Dashboard</h1>
+          <p className="text-gray-500 text-sm mt-1">Resumen de operaciones y métricas clave</p>
         </div>
-        <Badge variant="success" dot className="w-fit">
-          Sistema Operativo
-        </Badge>
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-sm font-medium text-emerald-700">Sistema Operativo</span>
+        </div>
       </div>
 
       {/* Stats Grid */}
@@ -240,73 +247,79 @@ function DashboardPage() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Emergency Chart */}
-        <Card>
-          <CardHeader className="pb-2">
+        <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+          <div className="p-6 pb-2">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-teal-100 flex items-center justify-center">
+                    <TrendingUp className="w-4 h-4 text-teal-600" />
+                  </div>
                   Emergencias por Mes
-                </CardTitle>
-                <CardDescription>Estadísticas de los últimos 6 meses</CardDescription>
+                </h3>
+                <p className="text-sm text-gray-500 mt-1">Estadísticas de los últimos 6 meses</p>
               </div>
             </div>
-          </CardHeader>
-          <CardContent>
+          </div>
+          <div className="p-6 pt-0">
             <div className="h-[320px] mt-4">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={emergencyData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
                   <XAxis 
                     dataKey="mes" 
-                    stroke="hsl(var(--muted-foreground))" 
+                    stroke="#9ca3af" 
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
                   />
                   <YAxis 
-                    stroke="hsl(var(--muted-foreground))" 
+                    stroke="#9ca3af" 
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip 
                     contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px',
-                      boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '12px',
+                      boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                      padding: '12px 16px',
                     }}
-                    labelStyle={{ color: 'hsl(var(--foreground))' }}
+                    labelStyle={{ color: '#111827', fontWeight: 600, marginBottom: '4px' }}
+                    itemStyle={{ color: '#14b8a6' }}
                   />
                   <Bar 
                     dataKey="emergencias" 
-                    fill="hsl(var(--primary))" 
-                    radius={[4, 4, 0, 0]}
+                    fill="#14b8a6" 
+                    radius={[6, 6, 0, 0]}
                     maxBarSize={50}
                   />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Map Card */}
-        <Card>
-          <CardHeader className="pb-2">
+        <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+          <div className="p-6 pb-2">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-teal-100 flex items-center justify-center">
+                    <MapPin className="w-4 h-4 text-teal-600" />
+                  </div>
                   Ruta de Ambulancia
-                </CardTitle>
-                <CardDescription>Seguimiento en tiempo real</CardDescription>
+                </h3>
+                <p className="text-sm text-gray-500 mt-1">Seguimiento en tiempo real</p>
               </div>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
+          </div>
+          <div className="p-6 pt-4 space-y-4">
             <Select onValueChange={handleAmbulanceSelect} value={selectedAmbulance || ''}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="w-full bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors">
                 <SelectValue placeholder="Seleccionar Ambulancia" />
               </SelectTrigger>
               <SelectContent>
@@ -318,7 +331,7 @@ function DashboardPage() {
               </SelectContent>
             </Select>
             
-            <div className="h-[280px] w-full rounded-lg overflow-hidden border border-border">
+            <div className="h-[280px] w-full rounded-xl overflow-hidden border border-gray-200 shadow-inner">
               <MapContainer key={mapKey} center={barranquillaCenterCoords} zoom={10} style={{ height: '100%', width: '100%' }}>
                 <ChangeView center={barranquillaCenterCoords} zoom={10} />
                 <TileLayer
@@ -333,13 +346,13 @@ function DashboardPage() {
                     <Marker position={ambulanceRoute[ambulanceRoute.length - 1]}>
                       <Popup>Destino</Popup>
                     </Marker>
-                    <Polyline positions={ambulanceRoute} color="hsl(173, 58%, 39%)" weight={4} />
+                    <Polyline positions={ambulanceRoute} color="#14b8a6" weight={4} />
                   </>
                 )}
               </MapContainer>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );

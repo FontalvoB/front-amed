@@ -14,17 +14,17 @@ export default function GraficoPastel({ facturas }: GraficoPastelProps) {
     { 
       name: 'Facturadas', 
       value: facturas.filter(f => f.estado === 'Facturada').reduce((sum, f) => sum + f.valor, 0),
-      color: 'hsl(var(--status-success))'
+      color: '#10b981'
     },
     { 
       name: 'Rechazadas', 
       value: facturas.filter(f => f.estado === 'Rechazada').reduce((sum, f) => sum + f.valor, 0),
-      color: 'hsl(var(--status-error))'
+      color: '#f43f5e'
     },
     { 
       name: 'Glosas', 
       value: facturas.filter(f => f.estado === 'Glosa').reduce((sum, f) => sum + f.valor, 0),
-      color: 'hsl(var(--status-warning))'
+      color: '#f59e0b'
     },
   ]
 
@@ -39,15 +39,17 @@ export default function GraficoPastel({ facturas }: GraficoPastelProps) {
   }
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-semibold flex items-center gap-2">
-          <PieChartIcon className="w-5 h-5 text-primary" />
+    <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+      <div className="p-6 pb-2">
+        <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-teal-100 flex items-center justify-center">
+            <PieChartIcon className="w-4 h-4 text-teal-600" />
+          </div>
           Distribución de Facturación
-        </CardTitle>
-        <CardDescription>Proporción por estado</CardDescription>
-      </CardHeader>
-      <CardContent>
+        </h3>
+        <p className="text-sm text-gray-500 mt-1">Proporción por estado</p>
+      </div>
+      <div className="p-6 pt-0">
         <div className="h-[280px]">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -55,9 +57,9 @@ export default function GraficoPastel({ facturas }: GraficoPastelProps) {
                 data={datosGrafico}
                 cx="50%"
                 cy="50%"
-                innerRadius={60}
-                outerRadius={90}
-                paddingAngle={4}
+                innerRadius={65}
+                outerRadius={95}
+                paddingAngle={3}
                 dataKey="value"
               >
                 {datosGrafico.map((entry, index) => (
@@ -71,24 +73,25 @@ export default function GraficoPastel({ facturas }: GraficoPastelProps) {
               <Tooltip 
                 formatter={(value: number) => formatCurrency(value)}
                 contentStyle={{ 
-                  backgroundColor: 'hsl(var(--card))',
-                  border: '1px solid hsl(var(--border))',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '12px',
+                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                  padding: '12px 16px',
                 }}
-                labelStyle={{ color: 'hsl(var(--foreground))' }}
+                labelStyle={{ color: '#111827', fontWeight: 600 }}
               />
               <Legend 
                 verticalAlign="bottom"
                 height={36}
                 formatter={(value: string) => (
-                  <span style={{ color: 'hsl(var(--foreground))' }}>{value}</span>
+                  <span style={{ color: '#374151', fontWeight: 500 }}>{value}</span>
                 )}
               />
             </PieChart>
           </ResponsiveContainer>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }

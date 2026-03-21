@@ -9,10 +9,10 @@ const Card = React.forwardRef<
   }
 >(({ className, variant = "default", ...props }, ref) => {
   const variants = {
-    default: "rounded-xl border bg-card text-card-foreground shadow-soft-sm",
-    elevated: "rounded-xl border bg-card text-card-foreground shadow-soft-md hover:shadow-soft-lg transition-shadow duration-200",
-    interactive: "rounded-xl border bg-card text-card-foreground shadow-soft-sm hover:shadow-soft-md hover:border-primary/20 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer",
-    bordered: "rounded-xl border-2 bg-card text-card-foreground",
+    default: "rounded-xl border border-border/60 bg-card text-card-foreground shadow-[0_1px_3px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.1)]",
+    elevated: "rounded-xl border border-border/40 bg-card text-card-foreground shadow-[0_4px_6px_-1px_rgba(0,0,0,0.08),0_2px_4px_-1px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-2px_rgba(0,0,0,0.05)] transition-shadow duration-200",
+    interactive: "rounded-xl border border-border/60 bg-card text-card-foreground shadow-[0_1px_3px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.08),0_2px_4px_-1px_rgba(0,0,0,0.06)] hover:border-primary/30 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer",
+    bordered: "rounded-xl border-2 border-border bg-card text-card-foreground",
   }
   
   return (
