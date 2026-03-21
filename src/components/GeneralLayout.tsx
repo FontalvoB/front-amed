@@ -4,7 +4,22 @@ import type React from "react"
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/router"
-import { Menu, X, Home, Truck, LogOut, Receipt, Activity, Users, PlusCircle, Edit, FolderOpen, Settings, Ambulance } from "lucide-react"
+import { 
+  Menu, 
+  X, 
+  Home, 
+  LogOut, 
+  Receipt, 
+  Activity, 
+  Users, 
+  FolderOpen, 
+  Settings, 
+  Ambulance,
+  ChevronRight,
+  Bell,
+  Search,
+  User
+} from "lucide-react"
 
 type LayoutProps = {
   children: React.ReactNode
@@ -12,36 +27,36 @@ type LayoutProps = {
 
 const navItems = [
   { path: "/dashboard", name: "Dashboard", icon: Home, roles: ["SuperAdmin", "Admin"] },
-  { path: "/ambulancia", name: "Ambulancia", icon: Ambulance, roles: ["SuperAdmin", "Admin"] },
-  { path: "/aph-digital", name: "Aph Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"] },
-  { path: "/aph-digital/create", name: "Aph Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
-  { path: "/aph-digital/edit/[id]", name: "Aph Digital", icon: Activity, roles: ["SuperAdmin", "Admin"], hidden: true },
-  { path: "/aph-digital/print/[id]", name: "Aph Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
-  { path: "/aph-digital/view/[id]", name: "Aph Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
-  { path: "/facturacion", name: "Facturacion", icon: Receipt, roles: ["SuperAdmin", "Admin"] },
-  { path: "/users", name: "Gestión de Usuarios", icon: Users, roles: ["SuperAdmin", "Admin"] },
+  { path: "/ambulancia", name: "Ambulancias", icon: Ambulance, roles: ["SuperAdmin", "Admin"] },
+  { path: "/aph-digital", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"] },
+  { path: "/aph-digital/create", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
+  { path: "/aph-digital/edit/[id]", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin"], hidden: true },
+  { path: "/aph-digital/print/[id]", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
+  { path: "/aph-digital/view/[id]", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
+  { path: "/facturacion", name: "Facturación", icon: Receipt, roles: ["SuperAdmin", "Admin"] },
+  { path: "/users", name: "Usuarios", icon: Users, roles: ["SuperAdmin", "Admin"] },
   { path: "/bitacoras", name: "Bitácoras", icon: FolderOpen, roles: ["SuperAdmin", "Admin"] },
-  { path: "/configuracion", name: "Firma", icon: Settings, roles: ["SuperAdmin", "Admin","Usuario"] },
-  { path: "/users/create", name: "Crear Usuario", icon: PlusCircle, roles: ["SuperAdmin", "Admin"], hidden: true },
-  { path: "/users/edit/[id]", name: "Editar Usuario", icon: Edit, roles: ["SuperAdmin", "Admin"], hidden: true },
+  { path: "/configuracion", name: "Configuración", icon: Settings, roles: ["SuperAdmin", "Admin", "Usuario"] },
+  { path: "/users/create", name: "Crear Usuario", icon: Users, roles: ["SuperAdmin", "Admin"], hidden: true },
+  { path: "/users/edit/[id]", name: "Editar Usuario", icon: Users, roles: ["SuperAdmin", "Admin"], hidden: true },
 ]
 
 export default function GeneralLayout({ children }: LayoutProps) {
   const router = useRouter()
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [userRole, setUserRole] = useState<string | null>(null)
+  const [userName, setUserName] = useState<string>("")
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role")
+    const storedUser = localStorage.getItem("user")
     setUserRole(storedRole)
+    setUserName(storedUser || "Usuario")
   }, [])
 
   useEffect(() => {
     if (!router.isReady || userRole === null) {
-      console.log("--- Debugging Layout Effect ---")
-      console.log("router.isReady:", router.isReady)
-      console.log("userRole (from localStorage):", userRole)
-      console.log("router.pathname:", router.pathname)
       return
     }
 
@@ -50,16 +65,13 @@ export default function GeneralLayout({ children }: LayoutProps) {
       return
     }
 
-    console.log("Nav Items:", navItems)
     const allowedPathsForRole = navItems.filter((item) => item.roles.includes(userRole)).map((item) => item.path)
-    console.log("Allowed Paths for Role:", allowedPathsForRole)
 
     if (router.pathname === "/") {
       return
     }
 
     const isPathAllowed = allowedPathsForRole.some((path) => {
-      console.log(`Comparing current path '${router.pathname}' with allowed path '${path}'`)
       if (path.includes("[id]")) {
         const staticPath = path.split("/[id]")[0]
         return router.pathname.startsWith(staticPath)
@@ -67,12 +79,10 @@ export default function GeneralLayout({ children }: LayoutProps) {
       return router.pathname === path
     })
 
-    console.log("Is Path Allowed (final check):", isPathAllowed)
     if (!isPathAllowed) {
-      console.warn(`Acceso denegado para el rol '${userRole}' a la ruta '${router.pathname}'. Redirigiendo.`)
-      if (userRole === "super_Admin" || userRole === "Admin") {
+      if (userRole === "SuperAdmin" || userRole === "Admin") {
         router.replace("/dashboard")
-      } else if (userRole === "usuario") {
+      } else if (userRole === "Usuario") {
         router.replace("/aph-digital")
       } else {
         router.replace("/")
@@ -82,138 +92,279 @@ export default function GeneralLayout({ children }: LayoutProps) {
 
   const handleLogout = () => {
     localStorage.removeItem("authToken")
+    localStorage.removeItem("token")
     localStorage.removeItem("role")
+    localStorage.removeItem("user")
     router.push("/")
   }
 
   const filteredNavItems = navItems.filter((item) => userRole && item.roles.includes(userRole) && !item.hidden)
 
+  const isActivePath = (path: string) => {
+    if (path.includes("[id]")) {
+      const staticPath = path.split("/[id]")[0]
+      return router.pathname.startsWith(staticPath)
+    }
+    return router.pathname === path
+  }
+
+  // Loading state
   if (userRole === null) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-teal-900 to-blue-900 text-white">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-lg">Cargando...</p>
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative">
+            <div className="w-12 h-12 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+          </div>
+          <p className="text-sm text-muted-foreground">Cargando...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gradient-to-br from-teal-900 to-blue-900 text-white">
-      <nav className="bg-white/10 backdrop-blur-md shadow-lg sticky top-0 z-50">
-        <div className="max-w-full mx-auto px-3 sm:px-4 lg:px-6 xl:px-8">
-          <div className="flex justify-between h-14 sm:h-16">
-            {/* Logo y navegación principal */}
-            <div className="flex items-center space-x-4 sm:space-x-6 lg:space-x-8">
-              <div className="flex-shrink-0">
-                <h1 className="text-xl sm:text-2xl font-bold text-white tracking-wide">SIGTA</h1>
+    <div className="flex min-h-screen bg-background">
+      {/* Sidebar - Desktop */}
+      <aside 
+        className={`
+          hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-50
+          ${isSidebarCollapsed ? 'lg:w-20' : 'lg:w-64'}
+          transition-all duration-300 ease-out
+        `}
+      >
+        <div className="flex flex-col h-full bg-sidebar border-r border-sidebar-border">
+          {/* Logo */}
+          <div className={`
+            flex items-center h-16 px-4 border-b border-sidebar-border
+            ${isSidebarCollapsed ? 'justify-center' : 'gap-3'}
+          `}>
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+              <Ambulance className="w-5 h-5" />
+            </div>
+            {!isSidebarCollapsed && (
+              <div className="flex flex-col">
+                <span className="text-lg font-semibold text-sidebar-foreground">SIGTA</span>
+                <span className="text-xs text-sidebar-foreground/60">Sistema de Gestión</span>
               </div>
-              
-              {/* Navegación desktop y tablet */}
-              <div className="hidden md:flex md:space-x-1 lg:space-x-4 xl:space-x-6">
-                {filteredNavItems.map((item) => {
-                  const Icon = item.icon
-                  const isActive = router.pathname === item.path ||
-                    (item.path.includes("[id]") && router.pathname.startsWith(item.path.split("/[id]")[0]))
-                  
-                  return (
-                    <Link
-                      key={item.path}
-                      href={item.path}
-                      className={`${
-                        isActive
-                          ? "border-b-2 border-teal-400 text-teal-300 bg-white/5"
-                          : "border-b-2 border-transparent text-gray-300 hover:text-white hover:border-teal-400 hover:bg-white/5"
-                      } inline-flex items-center px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium transition-all duration-200 rounded-t-lg`}
-                    >
-                      <Icon className="h-4 w-4 lg:mr-2" />
-                      <span className="hidden lg:inline ml-1">{item.name}</span>
-                      {/* Texto abreviado para tablets */}
-                      <span className="lg:hidden ml-1 text-xs">
-                        {item.name.length > 8 ? item.name.substring(0, 8) + '...' : item.name}
-                      </span>
-                    </Link>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Botón de logout - Desktop */}
-            <div className="hidden md:flex md:items-center">
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center px-3 lg:px-4 py-2 border border-transparent text-xs lg:text-sm font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all shadow-lg"
-              >
-                <LogOut className="h-4 w-4 lg:mr-2" />
-                <span className="hidden lg:inline">Cerrar Sesión</span>
-              </button>
-            </div>
-
-            {/* Botón menú móvil */}
-            <div className="flex items-center md:hidden">
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="inline-flex items-center justify-center p-2 rounded-md text-gray-300 hover:text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500 transition-all duration-200"
-              >
-                <span className="sr-only">Abrir menú principal</span>
-                {isMobileMenuOpen ? <X className="block h-6 w-6" /> : <Menu className="block h-6 w-6" />}
-              </button>
-            </div>
+            )}
           </div>
-        </div>
 
-        {/* Menú móvil */}
-        <div className={`${isMobileMenuOpen ? "block" : "hidden"} md:hidden border-t border-white/20`}>
-          <div className="px-2 pt-2 pb-3 space-y-1 bg-black/20">
-            {filteredNavItems.map((item) => {
-              const Icon = item.icon
-              const isActive = router.pathname === item.path ||
-                (item.path.includes("[id]") && router.pathname.startsWith(item.path.split("/[id]")[0]))
-              
-              return (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  className={`${
-                    isActive
-                      ? "bg-teal-700 border-teal-400 text-white shadow-md"
-                      : "border-transparent text-gray-300 hover:bg-teal-800 hover:border-teal-500 hover:text-white"
-                  } block px-3 py-3 border-l-4 text-base font-medium transition-all duration-200 rounded-r-lg`}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <div className="flex items-center">
-                    <Icon className="mr-3 h-5 w-5 flex-shrink-0" />
-                    <span>{item.name}</span>
-                  </div>
-                </Link>
-              )
-            })}
-            
-            {/* Logout móvil */}
+          {/* Navigation */}
+          <nav className="flex-1 overflow-y-auto py-4 px-2">
+            <div className="space-y-1">
+              {filteredNavItems.map((item) => {
+                const Icon = item.icon
+                const isActive = isActivePath(item.path)
+                
+                return (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    className={`
+                      group flex items-center gap-3 px-3 py-2.5 rounded-lg
+                      text-sm font-medium transition-all duration-200
+                      ${isActive 
+                        ? 'bg-sidebar-primary/15 text-sidebar-primary' 
+                        : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
+                      }
+                      ${isSidebarCollapsed ? 'justify-center' : ''}
+                    `}
+                    title={isSidebarCollapsed ? item.name : undefined}
+                  >
+                    <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-sidebar-primary' : ''}`} />
+                    {!isSidebarCollapsed && (
+                      <>
+                        <span className="flex-1">{item.name}</span>
+                        {isActive && (
+                          <ChevronRight className="w-4 h-4 opacity-60" />
+                        )}
+                      </>
+                    )}
+                  </Link>
+                )
+              })}
+            </div>
+          </nav>
+
+          {/* User section */}
+          <div className="p-4 border-t border-sidebar-border">
+            {!isSidebarCollapsed ? (
+              <div className="flex items-center gap-3 mb-3 px-2">
+                <div className="w-9 h-9 rounded-full bg-sidebar-accent flex items-center justify-center">
+                  <User className="w-4 h-4 text-sidebar-foreground/80" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-sidebar-foreground truncate">{userName}</p>
+                  <p className="text-xs text-sidebar-foreground/60 truncate">{userRole}</p>
+                </div>
+              </div>
+            ) : null}
             <button
               onClick={handleLogout}
-              className="block w-full text-left px-3 py-3 border-l-4 border-transparent text-base font-medium text-gray-300 hover:bg-teal-800 hover:border-teal-500 hover:text-white transition-all duration-200 rounded-r-lg"
+              className={`
+                flex items-center gap-3 w-full px-3 py-2.5 rounded-lg
+                text-sm font-medium transition-all duration-200
+                text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground
+                ${isSidebarCollapsed ? 'justify-center' : ''}
+              `}
+              title={isSidebarCollapsed ? "Cerrar Sesión" : undefined}
             >
-              <div className="flex items-center">
-                <LogOut className="mr-3 h-5 w-5 flex-shrink-0" />
-                <span>Cerrar Sesión</span>
+              <LogOut className="w-5 h-5" />
+              {!isSidebarCollapsed && <span>Cerrar Sesión</span>}
+            </button>
+          </div>
+
+          {/* Collapse toggle */}
+          <button
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            className="hidden lg:flex items-center justify-center h-10 border-t border-sidebar-border text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
+          >
+            <ChevronRight className={`w-4 h-4 transition-transform ${isSidebarCollapsed ? '' : 'rotate-180'}`} />
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile sidebar overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      {/* Mobile sidebar */}
+      <aside 
+        className={`
+          fixed inset-y-0 left-0 z-50 w-72 lg:hidden
+          transform transition-transform duration-300 ease-out
+          ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        `}
+      >
+        <div className="flex flex-col h-full bg-sidebar">
+          {/* Mobile header */}
+          <div className="flex items-center justify-between h-16 px-4 border-b border-sidebar-border">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+                <Ambulance className="w-5 h-5" />
               </div>
+              <span className="text-lg font-semibold text-sidebar-foreground">SIGTA</span>
+            </div>
+            <button
+              onClick={() => setIsSidebarOpen(false)}
+              className="p-2 rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Mobile navigation */}
+          <nav className="flex-1 overflow-y-auto py-4 px-3">
+            <div className="space-y-1">
+              {filteredNavItems.map((item) => {
+                const Icon = item.icon
+                const isActive = isActivePath(item.path)
+                
+                return (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    onClick={() => setIsSidebarOpen(false)}
+                    className={`
+                      flex items-center gap-3 px-4 py-3 rounded-lg
+                      text-sm font-medium transition-all duration-200
+                      ${isActive 
+                        ? 'bg-sidebar-primary/15 text-sidebar-primary' 
+                        : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
+                      }
+                    `}
+                  >
+                    <Icon className={`w-5 h-5 ${isActive ? 'text-sidebar-primary' : ''}`} />
+                    <span>{item.name}</span>
+                    {isActive && <ChevronRight className="w-4 h-4 ml-auto opacity-60" />}
+                  </Link>
+                )
+              })}
+            </div>
+          </nav>
+
+          {/* Mobile user section */}
+          <div className="p-4 border-t border-sidebar-border">
+            <div className="flex items-center gap-3 mb-3 px-2">
+              <div className="w-10 h-10 rounded-full bg-sidebar-accent flex items-center justify-center">
+                <User className="w-5 h-5 text-sidebar-foreground/80" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-sidebar-foreground">{userName}</p>
+                <p className="text-xs text-sidebar-foreground/60">{userRole}</p>
+              </div>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
+            >
+              <LogOut className="w-5 h-5" />
+              <span>Cerrar Sesión</span>
             </button>
           </div>
         </div>
-      </nav>
+      </aside>
 
-      {/* Contenido principal */}
-      <main className="flex-1 w-full">
-        <div className="h-full p-3 sm:p-4 lg:p-6 bg-gradient-to-b from-teal-50 to-blue-50">
-          <div className="max-w-full mx-auto h-full">
-            <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6 min-h-full">
-              {children}
+      {/* Main content area */}
+      <div className={`
+        flex-1 flex flex-col min-h-screen
+        ${isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'}
+        transition-all duration-300 ease-out
+      `}>
+        {/* Top navbar */}
+        <header className="hc-navbar">
+          {/* Mobile menu button */}
+          <button
+            onClick={() => setIsSidebarOpen(true)}
+            className="lg:hidden p-2 -ml-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          {/* Search bar - Desktop only */}
+          <div className="hidden md:flex flex-1 max-w-md">
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Buscar..."
+                className="w-full h-9 pl-10 pr-4 rounded-lg bg-muted/50 border border-transparent text-sm placeholder:text-muted-foreground focus:bg-background focus:border-border focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all"
+              />
             </div>
           </div>
-        </div>
-      </main>
+
+          {/* Right side actions */}
+          <div className="flex items-center gap-2">
+            {/* Notifications */}
+            <button className="relative p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-status-error rounded-full" />
+            </button>
+
+            {/* User dropdown - Desktop */}
+            <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-border">
+              <div className="text-right">
+                <p className="text-sm font-medium text-foreground">{userName}</p>
+                <p className="text-xs text-muted-foreground">{userRole}</p>
+              </div>
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
+                <User className="w-4 h-4 text-primary" />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 overflow-auto">
+          <div className="p-4 sm:p-6 lg:p-8">
+            {children}
+          </div>
+        </main>
+      </div>
     </div>
   )
 }

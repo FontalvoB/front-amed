@@ -1,10 +1,9 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
-import { useRouter } from "next/router" // Importación corregida para Pages Router
-import { Ambulance, Lock, User, Heart } from "lucide-react"
+import { useRouter } from "next/router"
+import { Ambulance, Lock, User, Activity, Shield, Clock, Loader2 } from "lucide-react"
 
 export default function Home() {
   const [username, setUsername] = useState("")
@@ -13,15 +12,12 @@ export default function Home() {
   const [error, setError] = useState("")
   const router = useRouter()
 
-    const getApiBaseUrl = () => {
-        // Verificar si estamos en el cliente (browser)
-        if (typeof window !== 'undefined') {
-            // En el cliente, usar la variable de entorno pública de Next.js
-            return 'https://amed.hypercode.com.co/api';
-        }
-        // En el servidor, usar la variable de entorno interna
-        return 'https://amed.hypercode.com.co/api';
-    };
+  const getApiBaseUrl = () => {
+    if (typeof window !== 'undefined') {
+      return 'https://amed.hypercode.com.co/api';
+    }
+    return 'https://amed.hypercode.com.co/api';
+  };
 
   const API_BASE_URL = getApiBaseUrl();
 
@@ -31,7 +27,6 @@ export default function Home() {
     setError("")
 
     try {
-      // Ahora usa la URL dinámica con el proxy
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
@@ -48,20 +43,15 @@ export default function Home() {
 
       localStorage.setItem("token", data.access_token)
       localStorage.setItem("user", username)
-
-      // Asumiendo que el backend devuelve el rol del usuario en `data.role`
       const userRole = data.role
-      localStorage.setItem("role", userRole) // Almacena el rol en localStorage
+      localStorage.setItem("role", userRole)
 
       if (userRole === "SuperAdmin" || userRole === "Admin") {
         router.push("/dashboard")
       } else if (userRole === "Usuario") {
         router.push("/aph-digital")
       } else {
-        // Manejar roles inesperados o redirección por defecto
         setError("Rol de usuario desconocido. Contacte al administrador.")
-        // Opcionalmente, redirigir a una página genérica o cerrar sesión
-        // router.push('/unauthorized');
       }
     } catch (error) {
       console.error("Login error:", error)
@@ -71,75 +61,195 @@ export default function Home() {
     }
   }
 
+  const features = [
+    {
+      icon: Ambulance,
+      title: "Gestión de Ambulancias",
+      description: "Monitoreo en tiempo real de la flota"
+    },
+    {
+      icon: Activity,
+      title: "APH Digital",
+      description: "Formularios pre-hospitalarios digitales"
+    },
+    {
+      icon: Shield,
+      title: "Seguridad",
+      description: "Datos protegidos y encriptados"
+    },
+    {
+      icon: Clock,
+      title: "Disponibilidad 24/7",
+      description: "Sistema siempre disponible"
+    }
+  ]
+
   return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-100 via-teal-50 to-blue-100 flex items-center justify-center p-4">
-        <div className="relative bg-white bg-opacity-50 backdrop-blur-lg rounded-3xl shadow-2xl p-8 w-full max-w-md border border-teal-200">
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-200 to-blue-200 opacity-30 rounded-3xl blur-xl"></div>
-          <div className="relative z-10">
-            <div className="flex flex-col items-center mb-8">
-              <div className="bg-teal-500 p-3 rounded-full mb-4 shadow-lg relative animate-pulse">
-                <Ambulance className="h-12 w-12 text-white" />
-                <Heart className="h-6 w-6 text-red-500 absolute -top-1 -right-1" />
+    <div className="min-h-screen flex">
+      {/* Left Panel - Branding & Features */}
+      <div className="hidden lg:flex lg:w-1/2 bg-sidebar relative overflow-hidden">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+          <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
+        </div>
+        
+        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
+          {/* Logo & Title */}
+          <div>
+            <div className="flex items-center gap-4 mb-4">
+              <div className="w-14 h-14 rounded-2xl bg-sidebar-primary flex items-center justify-center">
+                <Ambulance className="w-7 h-7 text-sidebar-primary-foreground" />
               </div>
-              <h1 className="text-3xl font-bold text-teal-800 mb-2">SIGTA</h1>
-              <p className="text-teal-600 text-center"> Sistema Integral De Gestion De Traslados y Ambulancias</p>
+              <div>
+                <h1 className="text-3xl font-bold text-sidebar-foreground">SIGTA</h1>
+                <p className="text-sidebar-foreground/60 text-sm">Sistema de Gestión</p>
+              </div>
             </div>
-            {error && <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">{error}</div>}
-            <form onSubmit={handleLogin} className="space-y-6">
-              <div className="space-y-2">
-                <label htmlFor="username" className="block text-teal-700">
-                  Username
-                </label>
-                <div className="relative group">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-teal-600 group-hover:text-teal-500 transition-colors duration-200" />
-                  <input
-                      id="username"
-                      type="username"
-                      placeholder="Ingrese su username"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      className="w-full pl-10 py-2 bg-white bg-opacity-70 border border-teal-200 text-teal-600 placeholder-teal-600 focus:border-teal-400 focus:ring-2 focus:ring-teal-400 rounded-lg transition-all duration-200"
-                      required
-                      disabled={loading}
-                  />
+          </div>
+
+          {/* Features */}
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold text-sidebar-foreground mb-2">
+                Sistema Integral de Gestión de Traslados y Ambulancias
+              </h2>
+              <p className="text-sidebar-foreground/70 text-lg">
+                Plataforma moderna para la gestión eficiente de servicios de salud pre-hospitalaria.
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4 mt-8">
+              {features.map((feature, index) => (
+                <div 
+                  key={index}
+                  className="flex items-start gap-3 p-4 rounded-xl bg-sidebar-accent/50 backdrop-blur-sm"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-sidebar-primary/20 flex items-center justify-center flex-shrink-0">
+                    <feature.icon className="w-5 h-5 text-sidebar-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-sidebar-foreground text-sm">{feature.title}</h3>
+                    <p className="text-sidebar-foreground/60 text-xs mt-0.5">{feature.description}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-2">
-                <label htmlFor="password" className="block text-teal-700">
-                  Contraseña
-                </label>
-                <div className="relative group">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-teal-600 group-hover:text-teal-500 transition-colors duration-200" />
-                  <input
-                      id="password"
-                      type="password"
-                      placeholder="Ingrese su contraseña segura"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 py-2 bg-white bg-opacity-70 border border-teal-200 text-teal-800 placeholder-teal-600 focus:border-teal-400 focus:ring-2 focus:ring-teal-400 rounded-lg transition-all duration-200"
-                      required
-                      disabled={loading}
-                  />
-                </div>
-              </div>
-              <button
-                  type="submit"
-                  disabled={loading}
-                  className={`w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white font-bold py-3 rounded-lg transition-all duration-300 transform hover:scale-105 focus:ring-4 focus:ring-teal-300 ${
-                      loading ? "opacity-50 cursor-not-allowed" : ""
-                  }`}
-              >
-                {loading ? "Iniciando sesión..." : "Iniciar sesión"}
-              </button>
-              <div className="loading flex justify-center items-center">
-                <svg width="64px" height="48px">
-                  <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="back"></polyline>
-                  <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="front"></polyline>
-                </svg>
-              </div>
-            </form>
+              ))}
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="text-sidebar-foreground/40 text-sm">
+            <p>Desarrollado con tecnología de vanguardia para el sector salud</p>
           </div>
         </div>
       </div>
+
+      {/* Right Panel - Login Form */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-12 bg-background">
+        <div className="w-full max-w-md">
+          {/* Mobile Logo */}
+          <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
+              <Ambulance className="w-6 h-6 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">SIGTA</h1>
+              <p className="text-muted-foreground text-xs">Sistema de Gestión</p>
+            </div>
+          </div>
+
+          {/* Form Header */}
+          <div className="text-center lg:text-left mb-8">
+            <h2 className="text-2xl font-semibold text-foreground">Bienvenido de vuelta</h2>
+            <p className="text-muted-foreground mt-1">Ingresa tus credenciales para acceder</p>
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <div className="mb-6 p-4 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-center gap-3">
+              <div className="w-5 h-5 rounded-full bg-destructive/20 flex items-center justify-center flex-shrink-0">
+                <span className="text-xs font-bold">!</span>
+              </div>
+              {error}
+            </div>
+          )}
+
+          {/* Login Form */}
+          <form onSubmit={handleLogin} className="space-y-5">
+            <div className="space-y-2">
+              <label htmlFor="username" className="text-sm font-medium text-foreground">
+                Usuario
+              </label>
+              <div className="relative">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <User className="w-5 h-5" />
+                </div>
+                <input
+                  id="username"
+                  type="text"
+                  placeholder="Ingrese su usuario"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="w-full h-12 pl-11 pr-4 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  required
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="password" className="text-sm font-medium text-foreground">
+                Contraseña
+              </label>
+              <div className="relative">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <input
+                  id="password"
+                  type="password"
+                  placeholder="Ingrese su contraseña"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full h-12 pl-11 pr-4 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  required
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 bg-primary text-primary-foreground font-medium rounded-lg shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow-md active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Iniciando sesión...
+                </>
+              ) : (
+                "Iniciar sesión"
+              )}
+            </button>
+          </form>
+
+          {/* Heartbeat Animation */}
+          <div className="mt-8 flex justify-center">
+            <div className="loading">
+              <svg width="64px" height="48px">
+                <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="back"></polyline>
+                <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="front"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <p className="mt-8 text-center text-xs text-muted-foreground">
+            Sistema protegido. Acceso solo para personal autorizado.
+          </p>
+        </div>
+      </div>
+    </div>
   )
 }

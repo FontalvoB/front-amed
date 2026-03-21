@@ -2,7 +2,10 @@
 
 import React, {useState, useEffect, useMemo, ReactElement} from "react"
 import GeneralLayout from "@/components/GeneralLayout"
-import { Loader2, ChevronDown, ChevronUp, Download } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Loader2, ChevronDown, ChevronUp, Download, Search, FileText, Calendar, Filter } from "lucide-react"
 import { motion } from "framer-motion"
 import { bitacoraService, IBitacoraEntry } from '@/services/bitacoras.service';
 import * as XLSX from 'xlsx';
@@ -13,7 +16,6 @@ const HEADINGS = [
   "Móvil",
   "Radio Operador",
   "Entidad",
-  //"ARL",
   "Contacto",
   "Nombre Completo del Paciente",
   "Tipo Documento",
@@ -27,13 +29,11 @@ const HEADINGS = [
   "Conductor",
   "Paramédico",
   "Diagnóstico",
-  //"Evolución y Procedimientos Durante el Traslado",
   "Código",
   "MV",
   "Médico",
   "Observación",
   "Valor",
-  //"No. Planilla",
 ]
 
 export default function BitacoraPage() {
@@ -44,20 +44,17 @@ export default function BitacoraPage() {
   const [page, setPage] = useState(1)
   const [openRows, setOpenRows] = useState<{[key: number]: boolean}>({})
   const [exporting, setExporting] = useState(false)
-
-  // NUEVO: filtros por mes y año
   const [filterMonth, setFilterMonth] = useState<string>("")
   const [filterYear, setFilterYear] = useState<string>("")
 
-  const pageSize = 5
+  const pageSize = 10
 
-  // Función para formatear fecha traslado en formato YYYY-MM-DD
-const formatDate = (dateString?: string) => {
-  if (!dateString) return 'N/A'
-  const fecha = new Date(dateString)
-  if (isNaN(fecha.getTime())) return 'N/A'
-  return fecha.toISOString().split('T')[0]
-}
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return 'N/A'
+    const fecha = new Date(dateString)
+    if (isNaN(fecha.getTime())) return 'N/A'
+    return fecha.toISOString().split('T')[0]
+  }
 
   useEffect(() => {
     const loadBitacoraEntries = async () => {
@@ -78,12 +75,10 @@ const formatDate = (dateString?: string) => {
     loadBitacoraEntries()
   }, [])
 
-  // --- Filtrado ---
   const filtered = useMemo(() => {
     const safeEntries = Array.isArray(entries) ? entries : []
     let result = safeEntries
 
-    // filtro por texto
     if (search) {
       const term = search.toLowerCase()
       result = result.filter((r) =>
@@ -93,7 +88,6 @@ const formatDate = (dateString?: string) => {
       )
     }
 
-    // filtro por año
     if (filterYear) {
       result = result.filter((r) => {
         const fecha = new Date(r.fechaTraslado)
@@ -101,7 +95,6 @@ const formatDate = (dateString?: string) => {
       })
     }
 
-    // filtro por mes
     if (filterMonth) {
       result = result.filter((r) => {
         const fecha = new Date(r.fechaTraslado)
@@ -121,7 +114,6 @@ const formatDate = (dateString?: string) => {
   const toggleRow = (no: number) =>
     setOpenRows(prev => ({ ...prev, [no]: !prev[no] }))
 
-  // Función para exportar a Excel
   const exportToExcel = async () => {
     try {
       setExporting(true)
@@ -177,211 +169,217 @@ const formatDate = (dateString?: string) => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-full">
-        <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
-        <span className="ml-2 text-teal-800">Cargando bitácora...</span>
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground">Cargando bitácora...</p>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex justify-center items-center h-full">
-        <div className="text-red-600 bg-red-50 border border-red-200 rounded-lg p-4">
-          <h3 className="font-semibold mb-2">Error</h3>
-          <p>{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-3 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-          >
-            Reintentar
-          </button>
-        </div>
+      <div className="flex flex-col items-center justify-center min-h-[400px]">
+        <Card className="max-w-md w-full">
+          <CardContent className="pt-6 text-center">
+            <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
+              <FileText className="h-8 w-8 text-destructive" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">Error</h3>
+            <p className="text-muted-foreground mb-6">{error}</p>
+            <Button onClick={() => window.location.reload()}>Reintentar</Button>
+          </CardContent>
+        </Card>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 bg-background">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-3xl font-bold text-teal-800">Bitácora de Traslados</h2>
-        
-        {/* Botón de exportar */}
-        <button
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Bitácora de Traslados</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            {filtered.length} registros {search && `encontrados de ${entries.length} total`}
+          </p>
+        </div>
+        <Button
           onClick={exportToExcel}
           disabled={exporting || !entries || entries.length === 0}
-          className="flex items-center space-x-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
+          variant="outline"
         >
           {exporting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Exportando...</span>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Exportando...
             </>
           ) : (
             <>
-              <Download className="h-4 w-4" />
-              <span>Exportar a Excel</span>
+              <Download className="h-4 w-4 mr-2" />
+              Exportar a Excel
             </>
           )}
-        </button>
+        </Button>
       </div>
 
-      {/* filtros */}
-      <div className="flex flex-col text-black md:flex-row justify-between items-center mb-4 space-y-2 md:space-y-0 md:space-x-4">
-        <input
-          type="text"
-          placeholder="Buscar paciente, entidad, tipo traslado, diagnóstico..."
-          className="bitacora-input flex-1"
-          value={search}
-          onChange={e => { setSearch(e.target.value); setPage(1) }}
-        />
+      {/* Filters */}
+      <Card>
+        <CardContent className="py-4">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Buscar paciente, entidad, tipo traslado, diagnóstico..."
+                className="w-full h-10 pl-10 pr-4 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary transition-all"
+                value={search}
+                onChange={e => { setSearch(e.target.value); setPage(1) }}
+              />
+            </div>
 
-        {/* Filtro por año */}
-        <div className="flex items-center space-x-2">
-          <label htmlFor="yearSelect" className="text-sm font-medium text-gray-700">
-            Año:
-          </label>
-          <select
-            id="yearSelect"
-            value={filterYear}
-            onChange={e => { setFilterYear(e.target.value); setPage(1) }}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
-          >
-            <option value="">Todos</option>
-            <option value="2023">2023</option>
-            <option value="2024">2024</option>
-            <option value="2025">2025</option>
-          </select>
-        </div>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+                <select
+                  value={filterYear}
+                  onChange={e => { setFilterYear(e.target.value); setPage(1) }}
+                  className="h-10 px-3 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary"
+                >
+                  <option value="">Todos los años</option>
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                </select>
+              </div>
 
-        {/* Filtro por mes */}
-        <div className="flex items-center space-x-2">
-          <label htmlFor="monthSelect" className="text-sm font-medium text-gray-700">
-            Mes:
-          </label>
-          <select
-            id="monthSelect"
-            value={filterMonth}
-            onChange={e => { setFilterMonth(e.target.value); setPage(1) }}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:ring-teal-500 focus:border-teal-500"
-          >
-            <option value="">Todos</option>
-            <option value="01">Enero</option>
-            <option value="02">Febrero</option>
-            <option value="03">Marzo</option>
-            <option value="04">Abril</option>
-            <option value="05">Mayo</option>
-            <option value="06">Junio</option>
-            <option value="07">Julio</option>
-            <option value="08">Agosto</option>
-            <option value="09">Septiembre</option>
-            <option value="10">Octubre</option>
-            <option value="11">Noviembre</option>
-            <option value="12">Diciembre</option>
-          </select>
-        </div>
-      </div>
+              <select
+                value={filterMonth}
+                onChange={e => { setFilterMonth(e.target.value); setPage(1) }}
+                className="h-10 px-3 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-primary"
+              >
+                <option value="">Todos los meses</option>
+                <option value="01">Enero</option>
+                <option value="02">Febrero</option>
+                <option value="03">Marzo</option>
+                <option value="04">Abril</option>
+                <option value="05">Mayo</option>
+                <option value="06">Junio</option>
+                <option value="07">Julio</option>
+                <option value="08">Agosto</option>
+                <option value="09">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
+      {/* Table */}
       {!entries || entries.length === 0 ? (
-        <div className="text-center py-8 text-gray-600">
-          <p>No se encontraron entradas en la bitácora.</p>
-        </div>
+        <Card>
+          <CardContent className="py-12 text-center">
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+              <FileText className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-1">No hay registros</h3>
+            <p className="text-muted-foreground">No se encontraron entradas en la bitácora.</p>
+          </CardContent>
+        </Card>
       ) : (
         <>
-          {/* tabla */}
-          <div className="bitacora-table-container">
-            <table className="min-w-full">
-              <thead className="bg-teal-100 sticky top-0 z-10">
-                <tr>
-                  {HEADINGS.map(h => (
-                    <th key={h} className="bitacora-th">{h}</th>
-                  ))}
-                  <th className="bitacora-th" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {paginated.map((row, i) => {
-                  const isOpen = openRows[row.no]
-                  return (
-                    <React.Fragment key={row.no}>
-                      <motion.tr
-                        custom={i}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0, transition: { delay: i * 0.03 } }}
-                        className={`
-                          transition-colors duration-200
-                          ${i % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                          hover:bg-medical-primary-light/10 cursor-pointer
-                        `}
-                        onClick={() => toggleRow(row.no)}
-                      >
-                        {[
-                          row.no,
-                          row.ordenServicioNo,
-                          row.movil,
-                          row.radioOperador,
-                          row.entidad,
-                          row.contacto,
-                          row.nombrePaciente,
-                          row.tipoDocumento,
-                          row.documento,
-                          row.nombreAcompanante,
-                         // row.fechaTraslado,
-                          formatDate(row.fechaTraslado),
-                          row.horaTraslado,
-                          row.origen,
-                          row.destino,
-                          row.tipoTraslado,
-                          row.conductor,
-                          row.paramedico,
-                          row.diagnostico,
-                        ].map((cell, idx) => (
-                          <td key={idx} className="bitacora-td">{cell || 'N/A'}</td>
-                        ))}
-                        <td className="bitacora-td">{row.codigo || 'N/A'}</td>
-                        <td className="bitacora-td">{row.mv || 'N/A'}</td>
-                        <td className="bitacora-td">{row.medico || 'N/A'}</td>
-                        <td className="bitacora-td truncate max-w-xs">
-                          {row.observacion || 'N/A'}
-                        </td>
-                        <td className="bitacora-td">{row.valor || 'N/A'}</td>
-                        <td className="px-4">
-                          {isOpen
-                            ? <ChevronUp className="h-5 w-5 text-teal-600"/>
-                            : <ChevronDown className="h-5 w-5 text-teal-600"/>}
-                        </td>
-                      </motion.tr>
-                    </React.Fragment>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <Card>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50 border-b border-border">
+                    <tr>
+                      {HEADINGS.map(h => (
+                        <th key={h} className="px-4 py-3 text-left font-medium text-muted-foreground whitespace-nowrap">
+                          {h}
+                        </th>
+                      ))}
+                      <th className="px-4 py-3" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {paginated.map((row, i) => {
+                      const isOpen = openRows[row.no]
+                      return (
+                        <React.Fragment key={row.no}>
+                          <motion.tr
+                            custom={i}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0, transition: { delay: i * 0.03 } }}
+                            className="hover:bg-muted/30 cursor-pointer transition-colors"
+                            onClick={() => toggleRow(row.no)}
+                          >
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.no || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.ordenServicioNo || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.movil || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.radioOperador || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.entidad || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.contacto || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground font-medium">{row.nombrePaciente || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.tipoDocumento || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.documento || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.nombreAcompanante || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{formatDate(row.fechaTraslado)}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.horaTraslado || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.origen || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.destino || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <Badge variant="neutral">{row.tipoTraslado || 'N/A'}</Badge>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.conductor || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.paramedico || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.diagnostico || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.codigo || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.mv || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground">{row.medico || 'N/A'}</td>
+                            <td className="px-4 py-3 max-w-xs truncate text-muted-foreground">{row.observacion || 'N/A'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-foreground font-medium">{row.valor || 'N/A'}</td>
+                            <td className="px-4 py-3">
+                              {isOpen
+                                ? <ChevronUp className="h-5 w-5 text-primary"/>
+                                : <ChevronDown className="h-5 w-5 text-muted-foreground"/>}
+                            </td>
+                          </motion.tr>
+                        </React.Fragment>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
 
-          {/* paginación */}
-          <div className="flex justify-between items-center mt-4">
-            <div className="text-sm text-gray-600">
+          {/* Pagination */}
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p className="text-sm text-muted-foreground">
               Mostrando {((page - 1) * pageSize) + 1} - {Math.min(page * pageSize, filtered.length)} de {filtered.length} registros
-              {search && ` (filtrados de ${entries.length} total)`}
-            </div>
-            <div className="flex space-x-2">
-              <button
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
                 disabled={page === 1}
                 onClick={() => setPage(p => Math.max(p-1,1))}
-                className="bitacora-btn-page disabled:opacity-50"
               >
                 Anterior
-              </button>
-              <span className="px-3 py-1 text-sm text-gray-600">
-                Página {page} de {totalPages}
+              </Button>
+              <span className="px-3 py-1 text-sm text-muted-foreground">
+                Página {page} de {totalPages || 1}
               </span>
-              <button
-                disabled={page === totalPages}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page === totalPages || totalPages === 0}
                 onClick={() => setPage(p => Math.min(p+1,totalPages))}
-                className="bitacora-btn-page disabled:opacity-50"
               >
                 Siguiente
-              </button>
+              </Button>
             </div>
           </div>
         </>

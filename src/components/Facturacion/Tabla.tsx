@@ -1,4 +1,5 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
 import { Factura } from "./Facturacion"
 
 interface TablaFacturasProps {
@@ -6,31 +7,52 @@ interface TablaFacturasProps {
 }
 
 export default function TablaFacturas({ facturas }: TablaFacturasProps) {
+  const getStatusBadge = (estado: Factura['estado']) => {
+    switch (estado) {
+      case 'Facturada':
+        return <Badge variant="success">Facturada</Badge>
+      case 'Rechazada':
+        return <Badge variant="error">Rechazada</Badge>
+      case 'Glosa':
+        return <Badge variant="warning">Glosa</Badge>
+      default:
+        return <Badge variant="neutral">{estado}</Badge>
+    }
+  }
+
+  const formatCurrency = new Intl.NumberFormat('es-CO', { 
+    style: 'currency', 
+    currency: 'COP', 
+    minimumFractionDigits: 0 
+  })
+
+  if (facturas.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        No hay facturas para mostrar
+      </div>
+    )
+  }
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="text-teal-800">Número</TableHead>
-          <TableHead className="text-teal-800">Fecha</TableHead>
-          <TableHead className="text-teal-800">Valor</TableHead>
-          <TableHead className="text-teal-800">Estado</TableHead>
+          <TableHead>Número</TableHead>
+          <TableHead>Fecha</TableHead>
+          <TableHead className="text-right">Valor</TableHead>
+          <TableHead>Estado</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {facturas.map((factura) => (
-          <TableRow key={factura.id} className="hover:bg-teal-50">
-            <TableCell>{factura.numero}</TableCell>
-            <TableCell>{factura.fecha}</TableCell>
-            <TableCell>{new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(factura.valor)}</TableCell>
-            <TableCell>
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                factura.estado === 'Facturada' ? 'bg-teal-100 text-teal-800' :
-                factura.estado === 'Rechazada' ? 'bg-red-100 text-red-800' :
-                'bg-yellow-100 text-yellow-800'
-              }`}>
-                {factura.estado}
-              </span>
+          <TableRow key={factura.id}>
+            <TableCell className="font-medium">{factura.numero}</TableCell>
+            <TableCell className="text-muted-foreground">{factura.fecha}</TableCell>
+            <TableCell className="text-right font-medium">
+              {formatCurrency.format(factura.valor)}
             </TableCell>
+            <TableCell>{getStatusBadge(factura.estado)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
