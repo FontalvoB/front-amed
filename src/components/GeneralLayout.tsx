@@ -18,7 +18,9 @@ import {
   ChevronRight,
   Bell,
   Search,
-  User
+  User,
+  Heart,
+  ChevronLeft
 } from "lucide-react"
 
 type LayoutProps = {
@@ -26,17 +28,17 @@ type LayoutProps = {
 }
 
 const navItems = [
-  { path: "/dashboard", name: "Dashboard", icon: Home, roles: ["SuperAdmin", "Admin"] },
-  { path: "/ambulancia", name: "Ambulancias", icon: Ambulance, roles: ["SuperAdmin", "Admin"] },
-  { path: "/aph-digital", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"] },
+  { path: "/dashboard", name: "Dashboard", icon: Home, roles: ["SuperAdmin", "Admin"], description: "Vista general" },
+  { path: "/ambulancia", name: "Ambulancias", icon: Ambulance, roles: ["SuperAdmin", "Admin"], description: "Gestión de flota" },
+  { path: "/aph-digital", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], description: "Formularios" },
   { path: "/aph-digital/create", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
   { path: "/aph-digital/edit/[id]", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin"], hidden: true },
   { path: "/aph-digital/print/[id]", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
   { path: "/aph-digital/view/[id]", name: "APH Digital", icon: Activity, roles: ["SuperAdmin", "Admin", "Usuario"], hidden: true },
-  { path: "/facturacion", name: "Facturación", icon: Receipt, roles: ["SuperAdmin", "Admin"] },
-  { path: "/users", name: "Usuarios", icon: Users, roles: ["SuperAdmin", "Admin"] },
-  { path: "/bitacoras", name: "Bitácoras", icon: FolderOpen, roles: ["SuperAdmin", "Admin"] },
-  { path: "/configuracion", name: "Configuración", icon: Settings, roles: ["SuperAdmin", "Admin", "Usuario"] },
+  { path: "/facturacion", name: "Facturación", icon: Receipt, roles: ["SuperAdmin", "Admin"], description: "Reportes financieros" },
+  { path: "/users", name: "Usuarios", icon: Users, roles: ["SuperAdmin", "Admin"], description: "Administración" },
+  { path: "/bitacoras", name: "Bitácoras", icon: FolderOpen, roles: ["SuperAdmin", "Admin"], description: "Registro de traslados" },
+  { path: "/configuracion", name: "Configuración", icon: Settings, roles: ["SuperAdmin", "Admin", "Usuario"], description: "Ajustes" },
   { path: "/users/create", name: "Crear Usuario", icon: Users, roles: ["SuperAdmin", "Admin"], hidden: true },
   { path: "/users/edit/[id]", name: "Editar Usuario", icon: Users, roles: ["SuperAdmin", "Admin"], hidden: true },
 ]
@@ -108,50 +110,72 @@ export default function GeneralLayout({ children }: LayoutProps) {
     return router.pathname === path
   }
 
+  const getCurrentPageTitle = () => {
+    const currentItem = navItems.find(item => isActivePath(item.path))
+    return currentItem?.name || "Dashboard"
+  }
+
   // Loading state
   if (userRole === null) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 via-gray-50 to-slate-100">
+      <div className="flex items-center justify-center min-h-screen bg-slate-50">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="w-14 h-14 rounded-full border-4 border-teal-100 border-t-teal-500 animate-spin" />
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20 animate-pulse">
+              <Heart className="w-7 h-7 text-white" />
+            </div>
           </div>
-          <p className="text-sm text-gray-500 font-medium">Cargando...</p>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+            <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+            <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen bg-slate-50">
       {/* Sidebar - Desktop */}
       <aside 
         className={`
           hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-50
-          ${isSidebarCollapsed ? 'lg:w-20' : 'lg:w-64'}
+          ${isSidebarCollapsed ? 'lg:w-20' : 'lg:w-72'}
           transition-all duration-300 ease-out
         `}
       >
-        <div className="flex flex-col h-full bg-sidebar border-r border-sidebar-border">
+        <div className="flex flex-col h-full bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 relative overflow-hidden">
+          {/* Background decoration */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute -top-24 -right-24 w-48 h-48 bg-teal-500/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-teal-500/5 rounded-full blur-3xl" />
+          </div>
+
           {/* Logo */}
           <div className={`
-            flex items-center h-16 px-4 border-b border-sidebar-border
-            ${isSidebarCollapsed ? 'justify-center' : 'gap-3'}
+            relative flex items-center h-16 px-5 border-b border-white/5
+            ${isSidebarCollapsed ? 'justify-center' : 'gap-3.5'}
           `}>
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-              <Ambulance className="w-5 h-5" />
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 shadow-lg shadow-teal-500/20">
+              <Heart className="w-5 h-5 text-white" />
             </div>
             {!isSidebarCollapsed && (
               <div className="flex flex-col">
-                <span className="text-lg font-semibold text-sidebar-foreground">SIGTA</span>
-                <span className="text-xs text-sidebar-foreground/60">Sistema de Gestión</span>
+                <span className="text-lg font-bold text-white tracking-tight">SIGTA</span>
+                <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Healthcare System</span>
               </div>
             )}
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 overflow-y-auto py-4 px-2">
-            <div className="space-y-1">
+          <nav className="flex-1 overflow-y-auto py-6 px-3 relative">
+            {!isSidebarCollapsed && (
+              <div className="px-3 mb-4">
+                <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Menú Principal</p>
+              </div>
+            )}
+            <div className="space-y-1.5">
               {filteredNavItems.map((item) => {
                 const Icon = item.icon
                 const isActive = isActivePath(item.path)
@@ -161,24 +185,38 @@ export default function GeneralLayout({ children }: LayoutProps) {
                     key={item.path}
                     href={item.path}
                     className={`
-                      group flex items-center gap-3 px-3 py-2.5 rounded-lg
+                      group relative flex items-center gap-3 px-3 py-3 rounded-xl
                       text-sm font-medium transition-all duration-200
                       ${isActive 
-                        ? 'bg-sidebar-primary/15 text-sidebar-primary' 
-                        : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
+                        ? 'bg-gradient-to-r from-teal-500/20 to-teal-500/5 text-white' 
+                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
                       }
                       ${isSidebarCollapsed ? 'justify-center' : ''}
                     `}
                     title={isSidebarCollapsed ? item.name : undefined}
                   >
-                    <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-sidebar-primary' : ''}`} />
+                    {isActive && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-teal-400 rounded-r-full" />
+                    )}
+                    <div className={`
+                      flex items-center justify-center w-9 h-9 rounded-lg transition-all
+                      ${isActive 
+                        ? 'bg-teal-500/20 text-teal-400' 
+                        : 'bg-white/5 text-slate-400 group-hover:bg-white/10 group-hover:text-white'
+                      }
+                    `}>
+                      <Icon className="w-[18px] h-[18px]" />
+                    </div>
                     {!isSidebarCollapsed && (
-                      <>
-                        <span className="flex-1">{item.name}</span>
-                        {isActive && (
-                          <ChevronRight className="w-4 h-4 opacity-60" />
+                      <div className="flex-1 min-w-0">
+                        <span className="block truncate">{item.name}</span>
+                        {item.description && (
+                          <span className="block text-[10px] text-slate-500 truncate mt-0.5">{item.description}</span>
                         )}
-                      </>
+                      </div>
+                    )}
+                    {!isSidebarCollapsed && isActive && (
+                      <ChevronRight className="w-4 h-4 text-teal-400/60" />
                     )}
                   </Link>
                 )
@@ -187,29 +225,31 @@ export default function GeneralLayout({ children }: LayoutProps) {
           </nav>
 
           {/* User section */}
-          <div className="p-4 border-t border-sidebar-border">
+          <div className="relative p-4 border-t border-white/5">
             {!isSidebarCollapsed ? (
-              <div className="flex items-center gap-3 mb-3 px-2">
-                <div className="w-9 h-9 rounded-full bg-sidebar-accent flex items-center justify-center">
-                  <User className="w-4 h-4 text-sidebar-foreground/80" />
+              <div className="flex items-center gap-3 p-3 mb-2 rounded-xl bg-white/5">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white font-semibold text-sm shadow-lg">
+                  {userName.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-sidebar-foreground truncate">{userName}</p>
-                  <p className="text-xs text-sidebar-foreground/60 truncate">{userRole}</p>
+                  <p className="text-sm font-semibold text-white truncate">{userName}</p>
+                  <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">{userRole}</p>
                 </div>
               </div>
             ) : null}
             <button
               onClick={handleLogout}
               className={`
-                flex items-center gap-3 w-full px-3 py-2.5 rounded-lg
+                flex items-center gap-3 w-full px-3 py-2.5 rounded-xl
                 text-sm font-medium transition-all duration-200
-                text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground
+                text-slate-400 hover:bg-rose-500/10 hover:text-rose-400
                 ${isSidebarCollapsed ? 'justify-center' : ''}
               `}
               title={isSidebarCollapsed ? "Cerrar Sesión" : undefined}
             >
-              <LogOut className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center">
+                <LogOut className="w-[18px] h-[18px]" />
+              </div>
               {!isSidebarCollapsed && <span>Cerrar Sesión</span>}
             </button>
           </div>
@@ -217,9 +257,13 @@ export default function GeneralLayout({ children }: LayoutProps) {
           {/* Collapse toggle */}
           <button
             onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="hidden lg:flex items-center justify-center h-10 border-t border-sidebar-border text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
+            className="hidden lg:flex items-center justify-center h-12 border-t border-white/5 text-slate-500 hover:text-white hover:bg-white/5 transition-all"
           >
-            <ChevronRight className={`w-4 h-4 transition-transform ${isSidebarCollapsed ? '' : 'rotate-180'}`} />
+            {isSidebarCollapsed ? (
+              <ChevronRight className="w-4 h-4" />
+            ) : (
+              <ChevronLeft className="w-4 h-4" />
+            )}
           </button>
         </div>
       </aside>
@@ -227,7 +271,7 @@ export default function GeneralLayout({ children }: LayoutProps) {
       {/* Mobile sidebar overlay */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden animate-fade-in"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
@@ -235,31 +279,34 @@ export default function GeneralLayout({ children }: LayoutProps) {
       {/* Mobile sidebar */}
       <aside 
         className={`
-          fixed inset-y-0 left-0 z-50 w-72 lg:hidden
+          fixed inset-y-0 left-0 z-50 w-80 lg:hidden
           transform transition-transform duration-300 ease-out
           ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
       >
-        <div className="flex flex-col h-full bg-sidebar">
+        <div className="flex flex-col h-full bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950">
           {/* Mobile header */}
-          <div className="flex items-center justify-between h-16 px-4 border-b border-sidebar-border">
+          <div className="flex items-center justify-between h-16 px-5 border-b border-white/5">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-                <Ambulance className="w-5 h-5" />
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 shadow-lg shadow-teal-500/20">
+                <Heart className="w-5 h-5 text-white" />
               </div>
-              <span className="text-lg font-semibold text-sidebar-foreground">SIGTA</span>
+              <span className="text-lg font-bold text-white tracking-tight">SIGTA</span>
             </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
-              className="p-2 rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent"
+              className="p-2 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Mobile navigation */}
-          <nav className="flex-1 overflow-y-auto py-4 px-3">
-            <div className="space-y-1">
+          <nav className="flex-1 overflow-y-auto py-6 px-4">
+            <div className="px-2 mb-4">
+              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Menú Principal</p>
+            </div>
+            <div className="space-y-1.5">
               {filteredNavItems.map((item) => {
                 const Icon = item.icon
                 const isActive = isActivePath(item.path)
@@ -270,17 +317,33 @@ export default function GeneralLayout({ children }: LayoutProps) {
                     href={item.path}
                     onClick={() => setIsSidebarOpen(false)}
                     className={`
-                      flex items-center gap-3 px-4 py-3 rounded-lg
+                      group relative flex items-center gap-3 px-3 py-3.5 rounded-xl
                       text-sm font-medium transition-all duration-200
                       ${isActive 
-                        ? 'bg-sidebar-primary/15 text-sidebar-primary' 
-                        : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
+                        ? 'bg-gradient-to-r from-teal-500/20 to-teal-500/5 text-white' 
+                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
                       }
                     `}
                   >
-                    <Icon className={`w-5 h-5 ${isActive ? 'text-sidebar-primary' : ''}`} />
-                    <span>{item.name}</span>
-                    {isActive && <ChevronRight className="w-4 h-4 ml-auto opacity-60" />}
+                    {isActive && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-teal-400 rounded-r-full" />
+                    )}
+                    <div className={`
+                      flex items-center justify-center w-10 h-10 rounded-lg
+                      ${isActive 
+                        ? 'bg-teal-500/20 text-teal-400' 
+                        : 'bg-white/5 text-slate-400'
+                      }
+                    `}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1">
+                      <span className="block">{item.name}</span>
+                      {item.description && (
+                        <span className="block text-xs text-slate-500 mt-0.5">{item.description}</span>
+                      )}
+                    </div>
+                    {isActive && <ChevronRight className="w-4 h-4 text-teal-400/60" />}
                   </Link>
                 )
               })}
@@ -288,21 +351,23 @@ export default function GeneralLayout({ children }: LayoutProps) {
           </nav>
 
           {/* Mobile user section */}
-          <div className="p-4 border-t border-sidebar-border">
-            <div className="flex items-center gap-3 mb-3 px-2">
-              <div className="w-10 h-10 rounded-full bg-sidebar-accent flex items-center justify-center">
-                <User className="w-5 h-5 text-sidebar-foreground/80" />
+          <div className="p-4 border-t border-white/5">
+            <div className="flex items-center gap-3 p-3 mb-3 rounded-xl bg-white/5">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white font-semibold shadow-lg">
+                {userName.charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-sidebar-foreground">{userName}</p>
-                <p className="text-xs text-sidebar-foreground/60">{userRole}</p>
+                <p className="text-sm font-semibold text-white">{userName}</p>
+                <p className="text-xs text-slate-500">{userRole}</p>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
+              className="flex items-center gap-3 w-full px-3 py-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-rose-500/10 hover:text-rose-400 transition-colors"
             >
-              <LogOut className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center">
+                <LogOut className="w-5 h-5" />
+              </div>
               <span>Cerrar Sesión</span>
             </button>
           </div>
@@ -312,54 +377,70 @@ export default function GeneralLayout({ children }: LayoutProps) {
       {/* Main content area */}
       <div className={`
         flex-1 flex flex-col min-h-screen
-        ${isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'}
+        ${isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-72'}
         transition-all duration-300 ease-out
       `}>
         {/* Top navbar */}
-        <header className="sticky top-0 z-40 h-16 px-4 lg:px-6 flex items-center justify-between bg-white/80 backdrop-blur-xl border-b border-gray-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="lg:hidden p-2 -ml-2 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+        <header className="sticky top-0 z-40 h-16 px-4 lg:px-8 flex items-center justify-between bg-white/80 backdrop-blur-xl border-b border-slate-200/60">
+          {/* Left side */}
+          <div className="flex items-center gap-4">
+            {/* Mobile menu button */}
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="lg:hidden p-2.5 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-          {/* Search bar - Desktop only */}
-          <div className="hidden md:flex flex-1 max-w-md">
+            {/* Page title - Desktop */}
+            <div className="hidden md:block">
+              <h1 className="text-lg font-bold text-slate-900">{getCurrentPageTitle()}</h1>
+            </div>
+          </div>
+
+          {/* Search bar - Desktop */}
+          <div className="hidden lg:flex flex-1 max-w-lg mx-8">
             <div className="relative w-full">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Buscar..."
-                className="w-full h-10 pl-10 pr-4 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition-all"
+                placeholder="Buscar pacientes, formularios, traslados..."
+                className="w-full h-11 pl-11 pr-4 rounded-xl bg-slate-100/80 border-0 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:outline-none transition-all"
               />
             </div>
           </div>
 
           {/* Right side actions */}
-          <div className="flex items-center gap-3">
-            {/* Notifications */}
-            <button className="relative p-2.5 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
+          <div className="flex items-center gap-2">
+            {/* Mobile search */}
+            <button className="lg:hidden p-2.5 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+              <Search className="w-5 h-5" />
             </button>
 
+            {/* Notifications */}
+            <button className="relative p-2.5 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-rose-500 rounded-full ring-2 ring-white" />
+            </button>
+
+            {/* Divider */}
+            <div className="hidden sm:block w-px h-8 bg-slate-200 mx-2" />
+
             {/* User dropdown - Desktop */}
-            <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-gray-200">
+            <div className="hidden sm:flex items-center gap-3">
               <div className="text-right">
-                <p className="text-sm font-semibold text-gray-900">{userName}</p>
-                <p className="text-xs text-gray-500">{userRole}</p>
+                <p className="text-sm font-semibold text-slate-900">{userName}</p>
+                <p className="text-xs text-slate-500">{userRole}</p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-sm">
-                <User className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-sm text-white font-semibold text-sm">
+                {userName.charAt(0).toUpperCase()}
               </div>
             </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-auto bg-gradient-to-br from-gray-50 via-gray-50 to-slate-100">
+        <main className="flex-1 overflow-auto">
           <div className="p-4 sm:p-6 lg:p-8">
             {children}
           </div>

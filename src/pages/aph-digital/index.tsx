@@ -70,7 +70,7 @@ export default function AphDigitalListPage() {
             </div>
           </div>
           <Link href="/aph-digital/create">
-            <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 text-white font-medium text-sm shadow-sm hover:bg-teal-600 transition-colors">
+            <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 text-white font-semibold text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
               <Plus className="h-4 w-4" />
               Nuevo Formulario
             </button>
@@ -162,14 +162,18 @@ export default function AphDigitalListPage() {
         {/* Lista de formularios */}
         <div className="space-y-4">
           {loading ? (
-            <div className="text-center py-12">
-              <div className="loading mx-auto mb-4">
-                <svg width="50" height="50" viewBox="0 0 50 50">
-                  <polyline id="back" points="0.157 23.954, 14 23.954, 21.843 48, 50 48"></polyline>
-                  <polyline id="front" points="0.157 23.954, 14 23.954, 21.843 48, 50 48"></polyline>
-                </svg>
+            <div className="flex flex-col items-center justify-center py-20 gap-4">
+              <div className="relative">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20 animate-pulse">
+                  <FileText className="w-8 h-8 text-white" />
+                </div>
               </div>
-              <p className="text-muted-foreground">Cargando formularios...</p>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+              <p className="text-slate-500 font-medium">Cargando formularios APH...</p>
             </div>
           ) : filteredFormularios.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] py-16 text-center">

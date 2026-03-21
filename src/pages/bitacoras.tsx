@@ -169,11 +169,18 @@ export default function BitacoraPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+      <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
         <div className="relative">
-          <div className="w-14 h-14 rounded-full border-4 border-teal-100 border-t-teal-500 animate-spin" />
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20 animate-pulse">
+            <FileText className="w-8 h-8 text-white" />
+          </div>
         </div>
-        <p className="text-gray-500 font-medium">Cargando bitácora...</p>
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+          <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+          <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+        </div>
+        <p className="text-slate-500 font-medium">Cargando bitácora de traslados...</p>
       </div>
     )
   }
@@ -202,16 +209,21 @@ export default function BitacoraPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Bitácora de Traslados</h1>
-          <p className="text-gray-500 text-sm mt-1">
-            <span className="font-medium text-teal-600">{filtered.length}</span> registros {search && `encontrados de ${entries.length} total`}
-          </p>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
+            <FileText className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Bitácora de Traslados</h1>
+            <p className="text-slate-500 text-sm mt-0.5">
+              <span className="font-semibold text-teal-600">{filtered.length}</span> registros {search && `encontrados de ${entries.length} total`}
+            </p>
+          </div>
         </div>
         <button
           onClick={exportToExcel}
           disabled={exporting || !entries || entries.length === 0}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-medium text-sm shadow-sm hover:bg-gray-50 hover:border-gray-300 hover:shadow transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 text-white font-semibold text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
         >
           {exporting ? (
             <>

@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect } from 'react'
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
-import { Loader2, FileText, AlertTriangle, DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight } from 'lucide-react'
+import { Loader2, FileText, AlertTriangle, DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight, Receipt, Calendar, Download, Filter } from 'lucide-react'
 import ResumenGrafico from './Grafica'
 import GraficoLineal from './GraficaLineal'
 import GraficoPastel from './GraficoPastel'
@@ -36,68 +34,82 @@ interface SummaryCardProps {
   title: string
   value: number
   icon: React.ElementType
-  variant: 'primary' | 'success' | 'warning' | 'error'
+  color: 'teal' | 'emerald' | 'amber' | 'rose'
   change?: string
   changeType?: 'up' | 'down'
+  subtitle?: string
 }
 
-function SummaryCard({ title, value, icon: Icon, variant, change, changeType }: SummaryCardProps) {
+const colorStyles = {
+  teal: {
+    bg: 'bg-teal-500',
+    light: 'bg-teal-50',
+    border: 'border-teal-500',
+    text: 'text-teal-600',
+  },
+  emerald: {
+    bg: 'bg-emerald-500',
+    light: 'bg-emerald-50',
+    border: 'border-emerald-500',
+    text: 'text-emerald-600',
+  },
+  amber: {
+    bg: 'bg-amber-500',
+    light: 'bg-amber-50',
+    border: 'border-amber-500',
+    text: 'text-amber-600',
+  },
+  rose: {
+    bg: 'bg-rose-500',
+    light: 'bg-rose-50',
+    border: 'border-rose-500',
+    text: 'text-rose-600',
+  },
+}
+
+function SummaryCard({ title, value, icon: Icon, color, change, changeType, subtitle }: SummaryCardProps) {
   const formatCurrency = new Intl.NumberFormat('es-CO', { 
     style: 'currency', 
     currency: 'COP', 
     minimumFractionDigits: 0 
   })
   
-  const variantStyles = {
-    primary: {
-      container: 'border-l-teal-500',
-      icon: 'bg-teal-100 text-teal-600',
-    },
-    success: {
-      container: 'border-l-emerald-500',
-      icon: 'bg-emerald-100 text-emerald-600',
-    },
-    warning: {
-      container: 'border-l-amber-500',
-      icon: 'bg-amber-100 text-amber-600',
-    },
-    error: {
-      container: 'border-l-rose-500',
-      icon: 'bg-rose-100 text-rose-600',
-    },
-  }
-  
-  const styles = variantStyles[variant]
+  const styles = colorStyles[color]
 
   return (
-    <div className={`relative overflow-hidden rounded-xl bg-white border-l-4 ${styles.container} shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-shadow duration-300`}>
-      <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-gray-50/50 pointer-events-none" />
-      <div className="relative p-5">
+    <div className="group relative bg-white rounded-2xl border border-slate-200/60 shadow-sm hover:shadow-lg hover:shadow-slate-200/50 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
+      {/* Left accent */}
+      <div className={`absolute left-0 top-4 bottom-4 w-1 ${styles.bg} rounded-r-full`} />
+      
+      <div className="p-6">
         <div className="flex items-start justify-between">
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-gray-500">{title}</p>
-            <p className="text-2xl font-bold text-gray-900 tracking-tight">
+          <div className="space-y-3">
+            <p className="text-sm font-medium text-slate-500">{title}</p>
+            <p className="text-2xl font-bold text-slate-900 tracking-tight">
               {formatCurrency.format(value)}
             </p>
             {change && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 {changeType === 'up' && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                    <span className="text-xs font-semibold">{change}</span>
+                  <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-100">
+                    <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-xs font-semibold text-emerald-600">{change}</span>
                   </span>
                 )}
                 {changeType === 'down' && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">
-                    <ArrowDownRight className="w-3.5 h-3.5" />
-                    <span className="text-xs font-semibold">{change}</span>
+                  <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-rose-50 border border-rose-100">
+                    <ArrowDownRight className="w-3.5 h-3.5 text-rose-600" />
+                    <span className="text-xs font-semibold text-rose-600">{change}</span>
                   </span>
+                )}
+                {subtitle && (
+                  <span className="text-xs text-slate-400">{subtitle}</span>
                 )}
               </div>
             )}
           </div>
-          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${styles.icon} shadow-sm`}>
-            <Icon className="w-6 h-6" />
+          <div className={`w-14 h-14 rounded-2xl ${styles.bg} flex items-center justify-center shadow-lg`}>
+            <Icon className="w-7 h-7 text-white" />
           </div>
         </div>
       </div>
@@ -131,96 +143,134 @@ export default function FacturacionDian() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+      <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
         <div className="relative">
-          <div className="w-14 h-14 rounded-full border-4 border-teal-100 border-t-teal-500 animate-spin" />
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20 animate-pulse">
+            <Receipt className="w-8 h-8 text-white" />
+          </div>
         </div>
-        <p className="text-gray-500 font-medium">Cargando datos de facturación...</p>
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+          <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+          <div className="w-2 h-2 rounded-full bg-teal-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+        </div>
+        <p className="text-slate-500 font-medium">Cargando datos de facturación...</p>
       </div>
     )
   }
 
   return (
-    <ScrollArea className="h-[calc(100vh-8rem)] w-full">
-      <div className="space-y-6">
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-8">
+      {/* Page Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
+            <Receipt className="w-6 h-6 text-white" />
+          </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Facturación</h1>
-            <p className="text-gray-500 text-sm mt-1">Gestión de facturas y reportes financieros</p>
-          </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200">
-            <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
-            <span className="text-sm font-medium text-teal-700">Actualizado</span>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Facturación</h1>
+            <p className="text-slate-500 text-sm">Gestión de facturas y reportes financieros</p>
           </div>
         </div>
+        <div className="flex items-center gap-3">
+          <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 hover:border-slate-300 transition-all">
+            <Filter className="w-4 h-4" />
+            Filtros
+          </button>
+          <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 hover:border-slate-300 transition-all">
+            <Calendar className="w-4 h-4" />
+            Este mes
+          </button>
+          <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 text-white text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <Download className="w-4 h-4" />
+            Exportar
+          </button>
+        </div>
+      </div>
+      
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <SummaryCard 
+          title="Total Facturado"
+          value={totalFacturado}
+          icon={FileText}
+          color="emerald"
+          change="+12.5%"
+          changeType="up"
+          subtitle="vs mes anterior"
+        />
+        <SummaryCard 
+          title="Total Rechazado"
+          value={totalRechazado}
+          icon={AlertTriangle}
+          color="rose"
+          change="-3.2%"
+          changeType="down"
+          subtitle="vs mes anterior"
+        />
+        <SummaryCard 
+          title="Total en Glosa"
+          value={totalGlosa}
+          icon={DollarSign}
+          color="amber"
+          change="+5.8%"
+          changeType="up"
+          subtitle="pendiente revisión"
+        />
+      </div>
+
+      {/* Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ResumenGrafico facturas={facturas} />
+        <GraficoLineal facturas={facturas} />
+      </div>
+
+      {/* Table and Pie Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <GraficoPastel facturas={facturas} />
         
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <SummaryCard 
-            title="Total Facturado"
-            value={totalFacturado}
-            icon={FileText}
-            variant="success"
-            change="+12.5%"
-            changeType="up"
-          />
-          <SummaryCard 
-            title="Total Rechazado"
-            value={totalRechazado}
-            icon={AlertTriangle}
-            variant="error"
-            change="-3.2%"
-            changeType="down"
-          />
-          <SummaryCard 
-            title="Total en Glosa"
-            value={totalGlosa}
-            icon={DollarSign}
-            variant="warning"
-          />
-        </div>
-
-        {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <ResumenGrafico facturas={facturas} />
-          <GraficoLineal facturas={facturas} />
-        </div>
-
-        {/* Table and Pie Chart */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <GraficoPastel facturas={facturas} />
-          
-          <div className="bg-white rounded-xl border border-gray-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] overflow-hidden">
-            <div className="p-6 pb-3 border-b border-gray-100">
-              <h3 className="text-lg font-semibold text-gray-900">Detalle de Facturas</h3>
-              <p className="text-sm text-gray-500 mt-0.5">Listado de facturas por estado</p>
+        <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">Detalle de Facturas</h3>
+              <p className="text-sm text-slate-500 mt-0.5">Listado por estado</p>
             </div>
-            <div className="p-6">
-              <Tabs defaultValue="todas" className="w-full">
-                <TabsList className="grid w-full grid-cols-4 mb-4 bg-gray-100/80 p-1 rounded-lg">
-                  <TabsTrigger value="todas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Todas</TabsTrigger>
-                  <TabsTrigger value="facturadas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Facturadas</TabsTrigger>
-                  <TabsTrigger value="rechazadas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Rechazadas</TabsTrigger>
-                  <TabsTrigger value="glosas" className="data-[state=active]:bg-white data-[state=active]:text-teal-600 data-[state=active]:shadow-sm rounded-md text-sm">Glosas</TabsTrigger>
-                </TabsList>
-                <TabsContent value="todas">
-                  <TablaFacturas facturas={facturas} />
-                </TabsContent>
-                <TabsContent value="facturadas">
-                  <TablaFacturas facturas={facturas.filter(f => f.estado === 'Facturada')} />
-                </TabsContent>
-                <TabsContent value="rechazadas">
-                  <TablaFacturas facturas={facturas.filter(f => f.estado === 'Rechazada')} />
-                </TabsContent>
-                <TabsContent value="glosas">
-                  <TablaFacturas facturas={facturas.filter(f => f.estado === 'Glosa')} />
-                </TabsContent>
-              </Tabs>
-            </div>
+            <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+              {facturas.length} facturas
+            </span>
+          </div>
+          <div className="p-6">
+            <Tabs defaultValue="todas" className="w-full">
+              <TabsList className="grid w-full grid-cols-4 mb-4 bg-slate-100 p-1 rounded-xl h-11">
+                <TabsTrigger value="todas" className="data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm rounded-lg text-sm font-medium">
+                  Todas
+                </TabsTrigger>
+                <TabsTrigger value="facturadas" className="data-[state=active]:bg-white data-[state=active]:text-emerald-600 data-[state=active]:shadow-sm rounded-lg text-sm font-medium">
+                  Facturadas
+                </TabsTrigger>
+                <TabsTrigger value="rechazadas" className="data-[state=active]:bg-white data-[state=active]:text-rose-600 data-[state=active]:shadow-sm rounded-lg text-sm font-medium">
+                  Rechazadas
+                </TabsTrigger>
+                <TabsTrigger value="glosas" className="data-[state=active]:bg-white data-[state=active]:text-amber-600 data-[state=active]:shadow-sm rounded-lg text-sm font-medium">
+                  Glosas
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="todas">
+                <TablaFacturas facturas={facturas} />
+              </TabsContent>
+              <TabsContent value="facturadas">
+                <TablaFacturas facturas={facturas.filter(f => f.estado === 'Facturada')} />
+              </TabsContent>
+              <TabsContent value="rechazadas">
+                <TablaFacturas facturas={facturas.filter(f => f.estado === 'Rechazada')} />
+              </TabsContent>
+              <TabsContent value="glosas">
+                <TablaFacturas facturas={facturas.filter(f => f.estado === 'Glosa')} />
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </div>
-    </ScrollArea>
+    </div>
   )
 }
